@@ -39,7 +39,7 @@ async function loadTf(tf){
     return;
   }
   if(mode==="mt"){
-    let res={}; if(cfg.apiKey){ try{ res=await tdSeries(syms,tf,800); }catch(e){ res={}; } }
+    let res={}; try{ res=await liveSeries(syms,tf,800); }catch(e){ res={}; }
     const now=Date.now(); for(const s of syms){ const v=res[s]; D.syms[s]={candles: v&&!v.err? v.filter(k=>k.t+TF[tf]<=now) : [], forming:null}; }
     return;
   }
@@ -47,7 +47,7 @@ async function loadTf(tf){
     const now=Date.now(); D.base=Math.floor(now/TF[tf])*TF[tf]; D.real=now;
     for(const s of syms){ const d={candles:[], sim:makeSim(s,tf)}; for(let i=800;i>=1;i--) d.candles.push(d.sim.next(D.base-i*TF[tf])); newForming(d,D.base); D.syms[s]=d; }
   } else {
-    const res=await tdSeries(syms,tf,800), now=Date.now();
+    const res=await liveSeries(syms,tf,800), now=Date.now();
     for(const s of syms){ const v=res[s]; if(!v||v.err){ D.syms[s]={candles:[],err:(v&&v.err)||"Sem dados"}; continue; }
       D.syms[s]={candles:v.filter(k=>k.t+TF[tf]<=now), forming:v.find(k=>k.t+TF[tf]>now)||null}; }
     D.next=(Math.floor(now/TF[tf])+1)*TF[tf]+4000;
@@ -66,7 +66,7 @@ async function fetchLive(tf){
   const D=DATA[tf]; if(!D||D.busy) return; D.busy=true;
   try{
     const ok=Object.keys(D.syms).filter(s=>!D.syms[s].err); if(!ok.length) return;
-    const res=await tdSeries(ok,tf,3), now=Date.now(); let added=false;
+    const res=await liveSeries(ok,tf,3), now=Date.now(); let added=false;
     for(const s of ok){ const v=res[s]; if(!v||v.err) continue; const d=D.syms[s];
       for(const k of v){ if(k.t+TF[tf]<=now){ if(!d.candles.length||k.t>d.candles[d.candles.length-1].t){ d.candles.push(k); if(d.candles.length>800) d.candles.shift(); added=true; } } else d.forming=k; } }
     const nb=(Math.floor(now/TF[tf])+1)*TF[tf]+4000;
@@ -77,7 +77,7 @@ async function fetchLive(tf){
 async function currentPrice(tf, sym){
   const d=DATA[tf]&&DATA[tf].syms[sym]; if(!d) return null;
   if(mode==="demo"||mode==="mt"||mode==="iq") return d.forming? d.forming.c : null;
-  try{ const p=await tdPrice(sym); if(d.forming) d.forming.c=p; return p; }catch(e){ return d.forming? d.forming.c : (d.candles.length? d.candles[d.candles.length-1].c : null); }
+  try{ const p=await livePrice(sym); if(d.forming) d.forming.c=p; return p; }catch(e){ return d.forming? d.forming.c : (d.candles.length? d.candles[d.candles.length-1].c : null); }
 }
 
 /* ============ Robôs ============ */
@@ -164,7 +164,10 @@ async function pollMT(){
 }
 /* Catálogo da IQ Option: os mesmos ativos de opções binárias/turbo da corretora, com status e payout */
 async function loadIQCatalog(){
-  const j=await iqGet("/assets"); const A=Array.isArray(j.assets)? j.assets : [];
+  const dig=cfg.iqType==="digital";
+  const j=await iqGet("/assets"+(dig?"?digital=1":"")); let A=Array.isArray(j.assets)? j.assets : [];
+  // Digital: só os ativos que a IQ Option oferece em opções digitais, com o payout da digital
+  if(dig){ A=A.filter(a=>a.digital!=null).map(a=>{ const p=a.payout&&a.payout.digital||null; return {name:a.name, cat:a.cat, open:a.digital, payout:p?{turbo:p,binary:p}:{}}; }); }
   IQCAT=A.map(a=>[a.name, a.cat, !!a.open, a.payout&&a.payout.turbo||null, a.payout&&a.payout.binary||null]);
   IQPAY={}; for(const a of A) IQPAY[a.name]=a.payout||{}; iqPayAt=Date.now();
 }
@@ -208,7 +211,7 @@ async function init(opts){
     if(!IQO){ mode="demo"; notice=["IQ Option indisponível aqui. ","A conexão com a IQ Option funciona só no servidor na nuvem, com as variáveis IQ_EMAIL e IQ_PASSWORD. Enquanto isso, os robôs rodam em simulação."]; }
     else {
       let h=null; for(let k=0;k<15;k++){ try{ h=await iqGet("/health"); if(h.connected) break; }catch(e){ h={reason:"a ponte Python ainda não respondeu"}; } await new Promise(r=>setTimeout(r,2000)); }
-      if(h&&h.connected){ mode="iq"; try{ await loadIQCatalog(); adoptIQAssets(); }catch(e){} notice=["IQ Option conectada. ","Velas"+(cfg.iqOtc?" OTC":"")+" e payout direto da sua conta (modo PRÁTICA). O robô só lê os dados e nunca envia ordens."]; }
+      if(h&&h.connected){ mode="iq"; try{ await loadIQCatalog(); adoptIQAssets(); }catch(e){} notice=["IQ Option conectada. ","Ativos e payout de opções "+(cfg.iqType==="digital"?"digitais":"binárias e turbo")+" e velas reais direto da sua conta (modo PRÁTICA). O robô só lê os dados e nunca envia ordens."]; }
       else { mode="demo"; notice=["A IQ Option não conectou. ",((h&&h.reason)||"sem resposta")+". Rodando em simulação."]; }
     }
   }
@@ -217,10 +220,17 @@ async function init(opts){
     else { try{ await mtQuote(allPairs()[0]||"EUR/USD"); mode="mt"; notice=["MetaTrader conectado. ", cfg.apiKey? "Cotações ao vivo da sua conta MT via API2Trade; o histórico inicial vem da Twelve Data." : "Cotações ao vivo da sua conta MT via API2Trade. Sem histórico inicial: os robôs começam a analisar depois de 240 velas (cole a chave da Twelve Data para carregar o histórico na hora)."]; }
       catch(e){ mode="demo"; notice=["O MetaTrader não respondeu. ", e.message+". Confira a chave, a conta e o sufixo dos símbolos. Rodando em simulação."]; } }
   }
-  else if(!cfg.apiKey){ mode="demo"; notice=["Falta a chave da Twelve Data. ","Para analisar os ativos ao vivo, abra Configurações e cole sua chave gratuita. Enquanto isso, os robôs rodam em simulação."]; }
   else {
-    try{ await tdSeries([allPairs()[0]||"EUR/USD"],"1m",2); mode="live"; }
-    catch(e){ mode="demo"; notice = e.global? ["A Twelve Data recusou a chave. ", e.message+" Rodando em simulação até a chave ser corrigida."] : ["Sem acesso à internet nesta janela. ","Esta visualização bloqueia conexões externas. Para dados ao vivo, instale o app (ou use o servidor na nuvem). Aqui os robôs rodam em simulação."]; }
+    // Mercado real: cripto pela Binance (sem chave) e forex/ações pela Twelve Data (com a chave gratuita)
+    const ps=allPairs(), hasBN=ps.some(isBN), hasTD=ps.some(s=>!isBN(s));
+    let tdOk=false, tdErr=null, bnOk=false, bnErr=null;
+    if(hasTD && cfg.apiKey){ try{ await tdSeries([ps.find(s=>!isBN(s))],"1m",2); tdOk=true; }catch(e){ tdErr=e; } }
+    if(hasBN){ try{ await bnSeries(ps.find(isBN),"1m",2); bnOk=true; }catch(e){ bnErr=e; } }
+    if(tdOk||bnOk){ mode="live";
+      const parts=[]; if(bnOk) parts.push("cripto pela Binance"); if(tdOk) parts.push("forex e ações pela Twelve Data");
+      notice=["Mercado real. ","Velas ao vivo: "+parts.join(" e ")+"."+(hasTD&&!tdOk? (cfg.apiKey? " A Twelve Data recusou a chave"+(tdErr&&tdErr.message?": "+tdErr.message:"")+"; os pares de forex ficam parados." : " Para os pares de forex, cole a chave gratuita da Twelve Data em Configurações.") : "")]; }
+    else if(!hasBN && !cfg.apiKey){ mode="demo"; notice=["Falta a chave da Twelve Data. ","Forex e ações ao vivo precisam da chave gratuita da Twelve Data (cole em Configurações). Cripto ao vivo funciona sem chave, pela Binance. Enquanto isso, os robôs rodam em simulação."]; }
+    else { const e=tdErr||bnErr||{}; mode="demo"; notice = e.global? ["A Twelve Data recusou a chave. ", e.message+" Rodando em simulação até a chave ser corrigida."] : ["Sem acesso à internet nesta janela. ","Esta visualização bloqueia conexões externas. Para dados reais, instale o app (ou use o servidor na nuvem). Aqui os robôs rodam em simulação."]; }
   }
   if(mode!=="iq"){ const back={APPLE:"AAPL",AMAZON:"AMZN",GOOGLE:"GOOGL",FACEBOOK:"META",TESLA:"TSLA","NFLX:US":"NFLX"};
     cfg.robots.forEach(r=>{ r.pairs=Array.from(new Set(r.pairs.map(s=>{ const b=s.replace(/-OTC$/,""); return back[b]||(/^[A-Z]{6}$/.test(b)&&!/USDT$/.test(b)&&classOf(b.slice(0,3)+"/"+b.slice(3))!=="crypto"&&!CRYPTO_CODES.includes(b.slice(0,3))? b.slice(0,3)+"/"+b.slice(3) : /^[A-Z]{3,5}USD$/.test(b)&&CRYPTO_CODES.includes(b.slice(0,-3))? b.slice(0,-3)+"/USD" : b); }))); }); }
@@ -318,7 +328,7 @@ function createEngine(o){
     stop(i){ const R=RB[i]; if(!R||!R.running) return; R.running=false; if(R.op&&!R.op.h.result){ R.op.h.result="draw"; R.op.h.setup+=" (interrompida)"; } R.op=null; R.pend=null; emit("info",R,{text:R.rc.name+" parado manualmente"}); },
     async setConfig(nc, keepKey){
       const next=normalizeCfg(nc); if(keepKey && !next.apiKey) next.apiKey=cfg.apiKey;
-      const sig=()=>JSON.stringify({s:cfg.source, k:cfg.apiKey, t:neededTfs().map(tf=>[tf,tfPairs(tf)])}); const old=sig();
+      const sig=()=>JSON.stringify({s:cfg.source, k:cfg.apiKey, q:cfg.iqType, t:neededTfs().map(tf=>[tf,tfPairs(tf)])}); const old=sig();
       const running=RB.map(R=>R.running);
       RB.forEach(R=>{ if(R.op&&!R.op.h.result){ R.op.h.result="draw"; R.op.h.setup+=" (interrompida)"; } });
       cfg=next; makeRobots(running);

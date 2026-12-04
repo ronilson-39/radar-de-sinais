@@ -40,7 +40,7 @@ const clamp = (v,a,b,d) => { v=+v; return isFinite(v)? Math.max(a,Math.min(b,v))
 function normalizeCfg(s){
   const c=JSON.parse(JSON.stringify(DEFAULTS));
   if(s && typeof s==="object"){
-    if(s.capital) c.capital=s.capital; if(s.demoSpeed) c.demoSpeed=s.demoSpeed; if(s.source) c.source=s.source; if(s.apiKey) c.apiKey=s.apiKey; if(typeof s.mtSuffix==="string") c.mtSuffix=s.mtSuffix; if(s.iqOtc!=null) c.iqOtc=s.iqOtc; if(typeof s.tz==="string") c.tz=s.tz; if(s.iqPay!=null) c.iqPay=s.iqPay;
+    if(s.capital) c.capital=s.capital; if(s.demoSpeed) c.demoSpeed=s.demoSpeed; if(s.source) c.source=s.source; if(s.apiKey) c.apiKey=s.apiKey; if(typeof s.mtSuffix==="string") c.mtSuffix=s.mtSuffix; if(s.iqOtc!=null) c.iqOtc=s.iqOtc; if(typeof s.tz==="string") c.tz=s.tz; if(s.iqPay!=null) c.iqPay=s.iqPay; if(s.iqType) c.iqType=s.iqType;
     // v4 e anteriores: pares, payout e risco eram globais; agora cada robô tem os seus
     const legacy={}; if(Array.isArray(s.pairs)) legacy.pairs=s.pairs; if(s.payouts) legacy.payouts=s.payouts; if(s.minPayout) legacy.minPayout=s.minPayout; if(s.riskPct) legacy.riskPct=s.riskPct;
     if(Array.isArray(s.knownPairs)) legacy.known=s.knownPairs.filter(x=>!Object.values(ASSETS).some(a=>a.list.includes(x)));
@@ -55,7 +55,7 @@ function normalizeCfg(s){
     r.payouts=Object.assign({}, r.payouts||{}); r.minPayout=clamp(r.minPayout,1,100,80); r.riskPct=clamp(r.riskPct,0.1,10,1);
     const o=r.ov||{}; r.ov={sr:clamp(o.sr,5,100,45)|0, trend:clamp(o.trend,10,200,34)|0, mult:clamp(o.mult,0.5,5,1.5)};
   });
-  c.capital=+c.capital||1000; c.source=["demo","mt","iq"].includes(c.source)? c.source : "live"; c.iqOtc=!!c.iqOtc; c.tz=/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(c.tz||"")? c.tz : ""; c.iqPay=c.iqPay!==false; c.mtSuffix=String(c.mtSuffix||"").replace(/[^A-Za-z0-9._#-]/g,"").slice(0,10); c.demoSpeed=c.demoSpeed==="fast"?"fast":"real";
+  c.capital=+c.capital||1000; c.source=["demo","mt","iq"].includes(c.source)? c.source : "live"; c.iqOtc=!!c.iqOtc; c.tz=/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(c.tz||"")? c.tz : ""; c.iqPay=c.iqPay!==false; c.iqType=c.iqType==="digital"?"digital":"bo"; c.mtSuffix=String(c.mtSuffix||"").replace(/[^A-Za-z0-9._#-]/g,"").slice(0,10); c.demoSpeed=c.demoSpeed==="fast"?"fast":"real";
   return c;
 }
 let cfg = normalizeCfg(null);
@@ -81,6 +81,31 @@ async function tdSeries(symbols, tf, size){
   else for(const s of symbols){ try{ out[s]=parseTD(j[s]); }catch(e){ out[s]={err:(e.message||"Sem dados")}; } }
   return out;
 }
+/* Binance (dados públicos, sem chave e sem custo): velas reais de cripto. BTC/USD usa o par BTCUSDT. */
+const BN_BASE = "https://data-api.binance.vision/api/v3", BN_ALIAS = {MATIC:"POL"};
+const bnSym = s => { const b=s.split("/")[0].replace(/(USDT|USD)$/,""); return (BN_ALIAS[b]||b)+"USDT"; };
+async function bnGet(path){
+  const r=await fetch(BN_BASE+path,{cache:"no-store"}); let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok){ throw new Error((j&&j.msg)||("Binance respondeu "+r.status)); } return j;
+}
+async function bnSeries(sym, tf, size){
+  const j=await bnGet("/klines?symbol="+bnSym(sym)+"&interval="+tf+"&limit="+Math.min(1000,size));
+  if(!Array.isArray(j)||!j.length) throw new Error("Sem dados na Binance para "+bnSym(sym));
+  return j.map(k=>({t:+k[0], o:+k[1], h:+k[2], l:+k[3], c:+k[4]}));
+}
+async function bnPrice(sym){ const j=await bnGet("/ticker/price?symbol="+bnSym(sym)); const p=parseFloat(j&&j.price); if(!isFinite(p)) throw new Error("sem preço"); return p; }
+/* Mercado real: cripto pela Binance, forex e ações pela Twelve Data (precisa da chave gratuita) */
+const isBN = s => classOf(s)==="crypto";
+async function liveSeries(symbols, tf, size){
+  const out={}, bn=symbols.filter(isBN), td=symbols.filter(s=>!isBN(s));
+  await Promise.all(bn.map(s=>bnSeries(s,tf,size).then(v=>{ out[s]=v; }, e=>{ out[s]={err:e.message}; })));
+  if(td.length){
+    if(!cfg.apiKey) td.forEach(s=>{ out[s]={err:"cole a chave gratuita da Twelve Data para ver "+s+" ao vivo"}; });
+    else { try{ Object.assign(out, await tdSeries(td,tf,size)); }catch(e){ if(!bn.length) throw e; td.forEach(s=>{ out[s]={err:e.message}; }); } }
+  }
+  return out;
+}
+const livePrice = s => isBN(s)? bnPrice(s) : tdPrice(s);
 async function tdPrice(sym){
   const r=await fetch("https://api.twelvedata.com/price?symbol="+encodeURIComponent(sym)+"&apikey="+encodeURIComponent(cfg.apiKey),{cache:"no-store"});
   const j=await r.json(); const p=parseFloat(j&&j.price); if(!isFinite(p)) throw new Error("sem preço"); return p;

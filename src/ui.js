@@ -447,26 +447,26 @@ function buildRobotTab(i){
   });
   ai.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); ab.click(); } });
   add.hidden=!!IQ;
-  s2.append(el("div","hint", IQ? "Lista de ativos da IQ Option (opções binárias e turbo), com o payout atual da corretora. Marque os que este robô deve analisar. Ativos abaixo do payout mínimo ficam fora da análise." : "Escolha o tipo de ativo, marque os que este robô deve analisar e informe o payout da sua corretora. Ativos abaixo do payout mínimo ficam fora da análise."), row, list, add);
+  s2.append(el("div","hint", IQ? "Lista de ativos da IQ Option (opções "+(vm.cfg.iqType==="digital"?"digitais":"binárias e turbo")+"), com o payout atual da corretora. Para trocar entre binária e digital, use Tipo de opção na aba Geral e salve. Marque os que este robô deve analisar. Ativos abaixo do payout mínimo ficam fora da análise." : "Escolha o tipo de ativo, marque os que este robô deve analisar e informe o payout da sua corretora. Ativos abaixo do payout mínimo ficam fora da análise."), row, list, add);
   drawChips(); drawList();
   box.append(s1,s2);
 }
 function creditPlan(){
-  const tfs={}; D.robots.forEach(r=>{ (tfs[r.tf]=tfs[r.tf]||new Set()); r.pairs.forEach(s=>tfs[r.tf].add(s)); });
+  const tfs={}; D.robots.forEach(r=>{ (tfs[r.tf]=tfs[r.tf]||new Set()); r.pairs.filter(s=>classOf(s)!=="crypto").forEach(s=>tfs[r.tf].add(s)); });
   let day=0, perMin=0; Object.keys(tfs).forEach(tf=>{ const n=tfs[tf].size; day+=n*86400e3/TF[tf]; perMin+=n; });
   return {day, perMin};
 }
 function creditHint(){
   const h=$("creditHint"); if(!D || $("source").value!=="live"){ h.textContent=""; h.className="hint"; return; }
   const {day,perMin}=creditPlan();
-  h.textContent="Consumo estimado na Twelve Data (os dois robôs): cerca de "+Math.round(day).toLocaleString("pt-BR")+" créditos por dia de mercado aberto, mais 2 por operação. O plano gratuito permite 8 por minuto e 800 por dia."+(perMin>8?" Hoje são "+perMin+" ativos por vela: reduza para no máximo 8 somando os dois robôs.":day>800?" Use um tempo gráfico maior ou menos ativos para não esgotar o limite diário.":"");
+  h.textContent="Cripto vem da Binance, grátis e sem chave. Consumo estimado na Twelve Data para forex e ações (os dois robôs): cerca de "+Math.round(day).toLocaleString("pt-BR")+" créditos por dia de mercado aberto, mais 2 por operação. O plano gratuito permite 8 por minuto e 800 por dia."+(perMin>8?" Hoje são "+perMin+" ativos por vela: reduza para no máximo 8 somando os dois robôs.":day>800?" Use um tempo gráfico maior ou menos ativos para não esgotar o limite diário.":"");
   h.className="hint"+((perMin>8||day>800)?" warn":"");
 }
 function openCfg(){
   if(!vm) return;
   D=JSON.parse(JSON.stringify(vm.cfg));
   catOf=D.robots.map(r=>{ const c=r.pairs.map(s=>vm.iqCat? iqCatOf(s) : classOf(s)); return c[0]||"forex"; });
-  $("capital").value=D.capital; $("source").value=D.source; $("demoSpeed").value=D.demoSpeed||"real"; $("speedField").hidden=D.source!=="demo"; $("mtSuffix").value=D.mtSuffix||""; $("mtField").hidden=D.source!=="mt"; $("iqOtc").checked=!!D.iqOtc; $("iqPay").checked=D.iqPay!==false; $("iqField").hidden=D.source!=="iq"; $("apiKey").value=""; $("apiKey").placeholder= D.hasKey? "chave salva (deixe em branco para manter)" : "cole sua chave gratuita";
+  $("capital").value=D.capital; $("source").value=D.source; $("demoSpeed").value=D.demoSpeed||"real"; $("speedField").hidden=D.source!=="demo"; $("mtSuffix").value=D.mtSuffix||""; $("mtField").hidden=D.source!=="mt"; $("iqOtc").checked=!!D.iqOtc; $("iqPay").checked=D.iqPay!==false; $("iqType").value=D.iqType||"bo"; $("iqField").hidden=D.source!=="iq"; $("apiKey").value=""; $("apiKey").placeholder= D.hasKey? "chave salva (deixe em branco para manter)" : "cole sua chave gratuita";
   $("sound").checked=!!UI.sound; $("autoFloat").checked=UI.autoFloat!==false;
   $("pinField").hidden=!remote; $("pin").value=pin||"";
   if(cfgTab>2) cfgTab=0; buildTabs(); showTab(); $("modal").hidden=false;
@@ -497,7 +497,7 @@ $("cfgForm").addEventListener("submit", async e=>{
   if(remote){ pin=$("pin").value.trim(); ls.set("radar-pin",pin); }
   UI.sound=$("sound").checked; UI.autoFloat=$("autoFloat").checked; ls.set("radar-ui",UI);
   const key=$("apiKey").value.trim();
-  const c=Object.assign({},D,{capital:cap, source:src, apiKey:key, demoSpeed:$("demoSpeed").value, mtSuffix:$("mtSuffix").value.trim(), iqOtc:$("iqOtc").checked, iqPay:$("iqPay").checked, tz:(()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){ return ""; } })()}); delete c.hasKey;
+  const c=Object.assign({},D,{capital:cap, source:src, apiKey:key, demoSpeed:$("demoSpeed").value, mtSuffix:$("mtSuffix").value.trim(), iqOtc:$("iqOtc").checked, iqPay:$("iqPay").checked, iqType:$("iqType").value, tz:(()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){ return ""; } })()}); delete c.hasKey;
   closeModal("modal");
   try{ await Src.setConfig(c, !key); toast(remote? "Configurações salvas no servidor" : "Configurações salvas"); }catch(err){ toast("Não foi possível salvar: "+err.message); }
 });

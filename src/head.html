@@ -361,7 +361,7 @@ select,input[type=number],input[type=text],input[type=password]{font:inherit;col
         <div style="display:flex;flex-direction:column;gap:14px">
           <div class="card panel"><div class="p-head"><h2>Notificações</h2></div><div class="prose" id="notifBox"></div></div>
           <div class="card panel"><div class="p-head"><h2>Sobre os dados</h2></div><div class="prose">
-            <p>Forex, cripto e ações ao vivo vêm da API da Twelve Data (plano gratuito com chave pessoal; ações dos EUA só durante o pregão, cripto 24 horas). Pares OTC das corretoras são preços sintéticos e não existem em API pública; no modo OTC do ZigZag o robô analisa tendência e lateralização sobre o preço real.</p>
+            <p>No modo Mercado real, cripto vem da Binance (grátis, sem chave, 24 horas) e forex e ações vêm da Twelve Data (plano gratuito com chave pessoal; ações dos EUA só durante o pregão). Os pares de opções binárias, digitais e OTC exatamente como a corretora mostra vêm da IQ Option, pelo servidor na nuvem: pares OTC são preços próprios da corretora e não existem em nenhuma API pública.</p>
             <p>Janela flutuante: no Chrome e no Edge do computador abre uma mini janela que fica por cima das outras. No Android (Chrome) usa o modo imagem sobre imagem. No iPhone pode não funcionar; nesse caso use as notificações.</p>
             <p>O payout de cada par é informado por você. Gale (martingale) dobra a exposição a cada perda: use com cautela.</p>
             <p>Sinais são educacionais. O robô nunca envia ordens.</p>
@@ -383,14 +383,16 @@ select,input[type=number],input[type=text],input[type=password]{font:inherit;col
         <div class="field" style="max-width:260px"><label for="capital">Saldo da conta (US$)</label><input type="number" id="capital" min="1" step="1"></div>
         <div class="grid2">
           <div class="field"><label for="source">Fonte de dados</label>
-            <select id="source"><option value="live">Ao vivo (Twelve Data)</option><option value="iq">IQ Option (no servidor)</option><option value="mt">MetaTrader (API2Trade, no servidor)</option><option value="demo">Simulação (treino)</option></select></div>
+            <select id="source"><option value="live">Mercado real (Binance + Twelve Data)</option><option value="iq">IQ Option (no servidor)</option><option value="mt">MetaTrader (API2Trade, no servidor)</option><option value="demo">Simulação (treino)</option></select></div>
           <div class="field" id="speedField" hidden><label for="demoSpeed">Velocidade da simulação</label><select id="demoSpeed"><option value="real">Tempo real (velas no relógio, como no MetaTrader)</option><option value="fast">Acelerada (vela de 20 s)</option></select></div>
-          <div class="field"><label for="apiKey">Chave da Twelve Data</label><input type="password" id="apiKey" autocomplete="off" placeholder="cole sua chave gratuita"></div>
+          <div class="field"><label for="apiKey">Chave da Twelve Data (só para forex e ações; cripto não precisa)</label><input type="password" id="apiKey" autocomplete="off" placeholder="cole sua chave gratuita"></div>
         </div>
         <div class="hint">A chave é gratuita: crie uma conta em <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">twelvedata.com</a> e copie a API key do painel.</div>
         <div class="field" id="iqField" hidden><span class="flabel">IQ Option</span>
           <div class="hint">Com a IQ Option conectada, os ativos de cada robô (inclusive os OTC) e os gráficos passam a ser os da própria IQ Option.</div>
           <input type="checkbox" id="iqOtc" hidden>
+          <label for="iqType" class="flabel" style="margin-top:6px">Tipo de opção</label>
+          <select id="iqType"><option value="bo">Binária e turbo</option><option value="digital">Digital</option></select>
           <label class="check-line"><input type="checkbox" id="iqPay"> Usar o payout real da IQ Option no lugar do payout informado</label>
           <div class="hint">O login fica só no servidor (variáveis IQ_EMAIL e IQ_PASSWORD) e a conta é usada no modo PRÁTICA. O robô só lê velas e payout: nunca compra nem vende.</div></div>
         <div class="field" id="mtField" hidden><label for="mtSuffix">Sufixo dos símbolos na sua corretora (MetaTrader)</label><input type="text" id="mtSuffix" maxlength="10" placeholder="vazio, ou por exemplo .m, m, .raw"><div class="hint">Use se no seu MT o EURUSD aparece como EURUSD.m ou EURUSDm. A chave e a conta da API2Trade ficam só no servidor (variáveis API2TRADE_API_KEY e API2TRADE_ACCOUNT_ID).</div></div>

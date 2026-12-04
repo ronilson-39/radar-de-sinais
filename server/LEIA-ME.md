@@ -76,6 +76,12 @@ Os navegadores só abrem a janela flutuante a partir de um toque seu; ela não a
 
 ---
 
+## Mercado real: de onde vêm as velas
+
+- **Cripto** (BTC/USD, ETH/USD...): Binance, dados públicos, grátis e sem chave, 24 horas. O par BTC/USD usa o BTCUSDT da Binance.
+- **Forex e ações**: Twelve Data, com a chave gratuita (veja os limites abaixo).
+- **Opções binárias, turbo, digitais e OTC como a corretora mostra**: IQ Option, pelo servidor (seção mais abaixo). Escolha **Tipo de opção: Binária e turbo** ou **Digital** em Configurações → Geral.
+
 ## Limites do plano gratuito da Twelve Data
 
 8 consultas por minuto e 800 por dia. Cada vela fechada custa 1 consulta por ativo (somando os ativos dos dois robôs, que agora têm listas separadas) e cada operação usa mais 2. Exemplo: 6 pares no M5 ≈ 1.730 consultas em 24 h, acima do limite. Use M15 ou mais, ou menos pares. A tela de Configurações mostra a estimativa.
@@ -88,7 +94,7 @@ Com isso os robôs analisam as velas da própria IQ Option, inclusive os ativos 
 
 1. Crie (ou use) uma conta da IQ Option **sem verificação em duas etapas**. O recomendado é uma conta separada, só para isso, porque o login fica guardado no servidor.
 2. No Render → seu serviço → **Environment**, crie `IQ_EMAIL` e `IQ_PASSWORD` com o login dessa conta e salve.
-3. No app → Configurações → Geral → Fonte de dados: **IQ Option (no servidor)**. Marque **Usar os ativos OTC** se quiser os pares OTC.
+3. No app → Configurações → Geral → Fonte de dados: **IQ Option (no servidor)**, e escolha o **Tipo de opção** (Binária e turbo, ou Digital). A lista de ativos de cada robô passa a ser a da IQ, com Forex, OTC, Cripto e outros, e o payout de cada um. O payout das digitais chega aos poucos nos primeiros minutos, porque a IQ informa um ativo por vez.
 
 Como funciona: o servidor inicia uma pequena ponte em Python (`iq_bridge.py`) com a biblioteca não oficial `iqoptionapi`. Ela entra no modo **PRÁTICA** e só lê velas e payout; não existe nenhuma chamada de compra no código. Ações usam os nomes da IQ (APPLE, AMAZON, GOOGLE, FACEBOOK, TESLA); as que a IQ não tem aparecem como "sem dados".
 

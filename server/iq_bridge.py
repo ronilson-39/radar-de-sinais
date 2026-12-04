@@ -1,6 +1,6 @@
 """Ponte local entre o Radar de Sinais (Node) e a IQ Option, usando a biblioteca iqoptionapi.
 
-Só LÊ dados: velas e payout. Esta ponte nunca chama buy/sell: o Radar não envia ordens.
+Só LÊ dados: velas, ativos abertos e payout (binária, turbo e digital). Esta ponte nunca chama buy/sell: o Radar não envia ordens.
 Escuta apenas em 127.0.0.1 (não fica exposta na internet). O servidor Node inicia e reinicia este processo.
 
 Variáveis de ambiente:
@@ -23,6 +23,7 @@ CUR = {"USD","EUR","GBP","JPY","AUD","CAD","CHF","NZD","SGD","HKD","NOK","SEK","
 def category(name):
     if name.endswith("-OTC"): return "otc"
     base = name.split("-")[0]
+    if base[:3] in ("XAU", "XAG", "XPT", "XPD"): return "other"  # metais
     if len(base) == 6 and base[:3] in CUR and base[3:] in CUR: return "forex"
     if base.endswith(("USD", "USDT", "EUR")) and base[:-3] not in CUR and base.isalpha() and len(base) <= 9: return "crypto"
     return "other"
@@ -55,6 +56,12 @@ class FakeIQ:
             comm = 8 + (i * 3) % 15
             d[n] = {k: {"enabled": True, "is_suspended": (n == "AUDCAD" and k == "binary"), "option": {"profit": {"commission": comm + (2 if k == "binary" else 0)}}} for k in ("turbo", "binary")}
         return d
+    def get_digital_underlying_list_data(self):
+        now = time.time()
+        names = ["EURUSD", "GBPUSD", "USDJPY", "EURJPY", "EURUSD-OTC", "GBPUSD-OTC", "BTCUSD", "XAUUSD"]
+        return {"underlying": [{"underlying": n, "schedule": [{"open": now - 3600, "close": now + (3600 if n != "XAUUSD" else -10)}]} for n in names]}
+    def get_digital_payout(self, active, seconds=0):
+        return 70 + (sum(map(ord, active)) % 20)
 
 state = {"connected": False, "reason": "iniciando", "since": None, "timeouts": 0}
 iq = None
@@ -106,6 +113,29 @@ def watchdog():
         except Exception as e:
             state.update(connected=False, reason=str(e)); wait = 60
 
+# Opções digitais: quais ativos estão abertos e o payout de cada um (consulta lenta, feita em segundo plano)
+DIG = {"open": {}, "pay": {}, "at": 0, "on": False}
+def digital_open():
+    data = call(lambda: iq.get_digital_underlying_list_data(), timeout=30) or {}
+    now, out = time.time(), {}
+    for u in data.get("underlying", []):
+        out[u["underlying"]] = any(sch["open"] < now < sch["close"] for sch in u.get("schedule", []))
+    DIG["open"] = out
+def digital_loop():
+    while True:
+        try:
+            if state["connected"]:
+                digital_open(); DIG["at"] = time.time()
+                for name, is_open in list(DIG["open"].items())[:60]:
+                    if not is_open: continue
+                    try:
+                        v = call(lambda n=name: iq.get_digital_payout(n, seconds=4), timeout=10)
+                        if v: DIG["pay"][name] = int(v)
+                    except Exception: pass
+        except Exception as e:
+            logging.warning("digital: %s", e)
+        time.sleep(600)
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def send(self, code, obj):
@@ -137,6 +167,20 @@ class H(BaseHTTPRequestHandler):
                         try: a["payout"][k] = round(100 - float(v["option"]["profit"]["commission"]))
                         except Exception: pass
                     out.append(a)
+                if q.get("digital") == "1":
+                    # liga a consulta das opções digitais na primeira vez que o app pedir
+                    if not DIG["on"]:
+                        DIG["on"] = True; threading.Thread(target=digital_loop, daemon=True).start()
+                        for _ in range(30):
+                            if DIG["open"]: break
+                            time.sleep(0.5)
+                    known = {a["name"]: a for a in out}
+                    for name, is_open in DIG["open"].items():
+                        a = known.get(name)
+                        if not a:
+                            a = {"name": name, "cat": category(name), "open": False, "payout": {}}; out.append(a); known[name] = a
+                        a["digital"] = bool(is_open)
+                        if name in DIG["pay"]: a["payout"]["digital"] = DIG["pay"][name]
                 out.sort(key=lambda a: (["forex", "otc", "crypto", "other"].index(a["cat"]), a["name"]))
                 return self.send(200, {"assets": out})
             self.send(404, {"error": "rota"})
