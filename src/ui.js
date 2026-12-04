@@ -251,6 +251,7 @@ function renderWatch(){
 function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function drawChart(){ if(vm&&vm.charts) vm.charts.forEach((ch,i)=>drawOne(ch,i)); }
 function drawOne(ch,i){
+  if(hasTV()){ tvDraw(ch,i); return; }
   const cv=$("cv"+i); if(!cv) return; const box=cv.parentElement, dpr=window.devicePixelRatio||1, W=box.clientWidth, H=box.clientHeight; if(!W||!H) return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
   const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
@@ -315,7 +316,7 @@ function bindChart(i){
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
   cv.addEventListener("dblclick",()=>resetView(i));
   cv.addEventListener("keydown",e=>{ const m={"+":()=>zoom(i,1/1.25),"=":()=>zoom(i,1/1.25),"-":()=>zoom(i,1.25),"ArrowLeft":()=>pan(i,Math.max(1,Math.round(V[i].n*0.15))),"ArrowRight":()=>pan(i,-Math.max(1,Math.round(V[i].n*0.15))),"Home":()=>resetView(i)}[e.key]; if(m){ e.preventDefault(); m(); } });
-  document.querySelectorAll('#cp'+i+' [data-z]').forEach(b=>b.addEventListener("click",()=>{ const z=b.dataset.z, st=Math.max(1,Math.round(V[i].n*0.25));
+  document.querySelectorAll('#cp'+i+' [data-z]').forEach(b=>b.addEventListener("click",()=>{ const z=b.dataset.z; if(hasTV()&&tvButton(i,z)) return; const st=Math.max(1,Math.round(V[i].n*0.25));
     if(z==="in") zoom(i,1/1.25); else if(z==="out") zoom(i,1.25); else if(z==="left") pan(i,st); else if(z==="right") pan(i,-st); else resetView(i); }));
 }
 [0,1].forEach(bindChart);
@@ -540,7 +541,7 @@ $("btnInstall").addEventListener("click", async ()=>{
 let toastT=null;
 function toast(m){ const t=$("toast"); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{t.hidden=true;},3400); }
 window.addEventListener("resize",()=>{ if(curPage==="grafico") drawChart(); });
-try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>drawChart()); new MutationObserver(()=>drawChart()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
+try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ tvRetheme(); drawChart(); }); new MutationObserver(()=>{ tvRetheme(); drawChart(); }).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
 
 /* ============ Indicadores do gráfico ============ */
 function syncInd(){ $("indMM").checked=!!UI.ind.mm; $("indOV").checked=!!UI.ind.ov; $("legMM").hidden=!UI.ind.mm; $("legOV").hidden=!UI.ind.ov; }

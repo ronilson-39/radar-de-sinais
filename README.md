@@ -9,6 +9,10 @@ App educacional com dois robôs de sinais para forex e opções binárias. Os ro
 - `server/`: servidor Node para rodar os robôs 24 horas na nuvem, com notificações push. Inclui a ponte da IQ Option (`iq_bridge.py`) e o `Dockerfile` para o Render. Passo a passo em `server/LEIA-ME.md`.
 - `tests/`: testes com Node e Playwright, e um servidor falso da API2Trade.
 
+## Gráficos
+
+Os Gráficos 1 e 2 usam a biblioteca TradingView Lightweight Charts 4.2.0 (Apache 2.0, `src/vendor/`), com velas, médias, Overlay, sinais, linha de entrada e contagem regressiva da vela. Se a biblioteca não carregar, o app volta para o desenho próprio em canvas. Créditos: [TradingView](https://www.tradingview.com/).
+
 ## Montar
 
 ```
