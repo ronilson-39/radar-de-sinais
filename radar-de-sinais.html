@@ -250,7 +250,6 @@ body.has-maxi{overflow:hidden}
 .gx .tv-ohlc .gx-ind{color:#b9a35a}
 .gx .tv-cd{left:auto;right:96px;bottom:auto;top:46%;padding:6px 10px;border-radius:9px;border:1px solid #1f7a55;background:#0f2a20;color:#7ff0bf;font:600 17px/1 var(--f-num);box-shadow:0 0 18px -6px #20d38b88;opacity:1}
 .gx .tv-cd.soon{border-color:#8a6b1f;background:#2a2210;color:#ffd36b;box-shadow:0 0 18px -6px #f5c45188}
-.gx-pane{position:relative;min-width:0;width:100%;height:96px;margin-top:4px;border-radius:10px;overflow:hidden;background:var(--gx-bg);border-top:1px solid var(--gx-line)}
 .gx-plab{position:absolute;left:10px;top:6px;z-index:3;font:600 11px var(--f-num);color:var(--gx-mute);background:#0c1016cc;border:1px solid var(--gx-line);border-radius:6px;padding:2px 7px;pointer-events:none}
 .gx-hint{color:var(--gx-mute)}
 .gx-menu{position:absolute;left:12px;top:58px;z-index:20;width:min(320px,calc(100% - 24px));max-height:360px;display:flex;flex-direction:column;gap:8px;background:#0f141b;border:1px solid var(--gx-line);border-radius:14px;padding:12px;box-shadow:0 20px 50px -10px #000d;animation:gxIn .18s ease both}
@@ -302,6 +301,43 @@ body.has-maxi{overflow:hidden}
 .gx-chart.maxi .gx-box{flex:1;height:auto;min-height:260px}
 @media (max-width:640px){.gx-pt b{font-size:15px;white-space:nowrap}.gx-head{flex-wrap:wrap}.gx-pair{flex:1;min-width:0}.gx-tools{order:2}.gx .zbar{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.gx .zbar::-webkit-scrollbar{display:none}.gx .zbar .zl,.gx .zbar button[title]:not([data-z]){display:none}.gx .tv-ohlc{font-size:10px;max-width:calc(100% - 96px)}.gx .tv-ohlc .gx-ind{display:none}.gx-tf{margin-left:0;order:3;width:100%;justify-content:space-between}.gx-tf button{flex:1;min-width:0}.gx-tools{margin-left:auto}.gx .zbar{margin-left:0}.gx-box{height:clamp(300px,52vh,480px)}.gx .tv-cd{right:92px;font-size:15px}.gx-perf-row{grid-template-columns:72px repeat(3,minmax(0,1fr))}.gx-ring,.gx-ring svg{width:72px;height:72px}}
 @media (prefers-reduced-motion:reduce){.gx-chart,.gx-menu{animation:none}}
+.gx-panes{display:grid;gap:4px;margin-top:4px}
+.gx-pane{position:relative;min-width:0;width:100%;height:96px;border-radius:10px;overflow:hidden;background:var(--gx-bg);border-top:1px solid var(--gx-line)}
+.gx-ptools{position:absolute;right:92px;top:5px;z-index:4;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.gx-pane:hover .gx-ptools,.gx-pane:focus-within .gx-ptools{opacity:1}
+@media (hover:none){.gx-ptools{opacity:1}}
+.gx-ptools button{width:24px;height:22px;border-radius:6px;border:1px solid var(--gx-line);background:#0c1016e6;color:var(--gx-fg);font-size:11px;line-height:1}
+.gx-ilist{position:absolute;left:10px;top:36px;z-index:3;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 110px)}
+.gx-ichip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--gx-line);background:#0c1016cc;color:var(--gx-mute);font:600 10.5px var(--f-num);cursor:pointer;transition:border-color .15s,color .15s}
+.gx-ichip:hover{border-color:var(--gx-mute);color:var(--gx-fg)}
+.gx-ichip i{width:8px;height:8px;border-radius:2px}
+.gx-ichip.off{opacity:.45;text-decoration:line-through}
+.gx-fx{font-style:italic;font-weight:800;font-family:Georgia,serif;color:#7ff0bf}
+.modal-bg.ind-modal{z-index:80;backdrop-filter:none;background:#0005}
+.modal.ind-box{width:min(560px,100%)}
+@media (min-width:1000px){.modal-bg.ind-modal{place-items:center end;padding-right:24px}.modal.ind-box{width:min(460px,100%)}}
+.ind-body{display:flex;flex-direction:column;gap:12px}
+.ind-add{display:flex;gap:8px}
+.ind-add select{flex:1;min-width:0}
+.ind-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ind-item{border:1px solid var(--line);border-radius:12px;background:var(--card-2);overflow:hidden;transition:border-color .15s}
+.ind-item.open{border-color:var(--muted)}
+.ind-item.off .ind-nm,.ind-item.off .ind-sw{opacity:.5}
+.ind-row{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.ind-sw{display:flex;gap:3px}
+.ind-sw i{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px #0003}
+.ind-nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.ind-nm b{font:700 13px var(--f-num)}
+.ind-nm small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ind-b{width:32px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.ind-b:disabled{opacity:.35}
+.ind-rm:hover{border-color:var(--sell)}
+.ind-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:4px 12px 12px;animation:gxIn .18s ease both}
+.ind-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.ind-f input[type=number]{height:34px}
+.ind-c input{height:34px;width:100%;padding:2px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.ind-chk{grid-column:1/-1}
+@media (max-width:640px){.gx-ilist{top:46px;max-width:calc(100% - 100px)}.ind-row{flex-wrap:wrap}.ind-nm{flex-basis:calc(100% - 40px)}}
 .ctools button{border:1px solid var(--line);background:var(--card);border-radius:9px;min-width:34px;height:32px;padding:0 9px;font-weight:800;font-size:14px}
 .ctools button:hover{border-color:var(--muted)}
 canvas{display:block;width:100%;height:100%}
@@ -473,18 +509,14 @@ select,input[type=number],input[type=text],input[type=password]{font:inherit;col
       <div class="card panel">
         <div class="legend">
           <span class="zl">Indicadores</span>
-          <label class="check-line"><input type="checkbox" id="indBB"> Bandas de Bollinger</label>
-          <label class="check-line"><input type="checkbox" id="indST"> Estocástico</label>
-          <label class="check-line"><input type="checkbox" id="indRSI"> RSI</label>
-          <label class="check-line"><input type="checkbox" id="indMM"> MM20 / MM200</label>
-          <label class="check-line"><input type="checkbox" id="indOV"> Indicador MElhor</label>
+          <span>Toque em <b>ƒx</b> no topo de cada gráfico para adicionar, remover, ocultar e configurar indicadores (períodos, níveis e cores). Toque no nome de um indicador no gráfico para configurá-lo.</span>
         </div>
-        <div class="legend">
-          <span id="legBB"><i style="background:#E5C24A"></i>BB(20,2) <i style="background:#4C7BF0;margin-left:8px"></i>BB(20,3)</span>
-          <span id="legMM"><i style="background:var(--warn)"></i>MM20 <i style="background:var(--muted);margin-left:8px"></i>MM200</span>
+        <div class="legend" hidden>
+          <input type="checkbox" id="indBB" hidden><input type="checkbox" id="indST" hidden><input type="checkbox" id="indRSI" hidden><input type="checkbox" id="indMM" hidden><input type="checkbox" id="indOV" hidden>
+          <span id="legBB"></span><span id="legMM"><i style="background:var(--warn)"></i>MM20 <i style="background:var(--muted);margin-left:8px"></i>MM200</span>
           <span id="legOV"><i style="background:#FF3B30"></i>Resistência Macro <i style="background:#00E676;margin-left:8px"></i>Suporte Macro <i style="background:#787B86;margin-left:8px"></i>Equilíbrio 50% <i style="background:#00B0FF;margin-left:8px"></i>Guia de tendência <i style="background:#FF8A80;margin-left:8px"></i>Canal</span>
-          <span class="tv-credit">Gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts</a></span>
         </div>
+        <div class="legend"><span><i style="background:#38bdf8"></i>Entrada do robô (✓ WIN · ✗ LOSS)</span><span class="tv-credit">Gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts</a></span></div>
         <div class="hint">Zoom: roda do mouse, pinça no celular ou os botões − e +. Rolagem: arraste o gráfico para os lados ou use ◀ e ▶. Dois cliques voltam para a vela atual. Arraste a escala de preço para esticar o gráfico.</div>
       </div>
       <div class="card panel">
@@ -1440,7 +1472,7 @@ function createEngine(o){
     get cfg(){ return cfg; }
   };
 }
-G.RadarCore = {MT, createEngine, normalizeCfg, DEFAULTS, STRAT_NAME, STRAT_DESC, TF, ALL_PAIRS, ASSETS, classOf, DEFAULT_PAY, OV_DEF, breakEven};
+G.RadarCore = {ovCalc, ema, MT, createEngine, normalizeCfg, DEFAULTS, STRAT_NAME, STRAT_DESC, TF, ALL_PAIRS, ASSETS, classOf, DEFAULT_PAY, OV_DEF, breakEven};
 })(typeof globalThis!=="undefined"? globalThis : this);
 
 </script>
@@ -2162,7 +2194,8 @@ function gxCard(g){
   const rf=el("button","gx-ic","⟳"); rf.type="button"; rf.title="Voltar para a vela atual e ajustar a escala"; rf.addEventListener("click",()=>{ tvButton(id,"now"); refresh(); });
   const fu=el("button","gx-ic","⤢"); fu.type="button"; fu.title="Tela cheia (Esc para sair)"; fu.dataset.z="full"; fu.addEventListener("click",()=>tvFull(id));
   const rm=el("button","gx-ic gx-rm","✕"); rm.type="button"; rm.title="Remover este gráfico"; rm.addEventListener("click",()=>gxRemove(id));
-  tools.append(rf,fu,rm); head.append(pair,tfs,tools);
+  const fx=el("button","gx-ic gx-fx","ƒx"); fx.type="button"; fx.title="Indicadores: adicionar, remover e configurar"; fx.addEventListener("click",()=>{ if(!hasTV()) return toast("Os indicadores precisam do gráfico da TradingView: abra o app com internet uma vez"); indPanel(id); });
+  tools.append(fx,rf,fu,rm); head.append(pair,tfs,tools);
   const sub=el("div","gx-sub");
   const st=el("span","gx-status"); st.id="gs"+id; st.textContent="Carregando…";
   const zb=el("div","zbar"); zb.id="zb"+id; zb.setAttribute("role","group"); zb.setAttribute("aria-label","Zoom");
@@ -2173,10 +2206,11 @@ function gxCard(g){
   sub.append(st,zb);
   const box=el("div","chart-box gx-box loading");
   const cv=el("canvas"); cv.id="cv"+id; cv.tabIndex=0; cv.setAttribute("role","img"); cv.setAttribute("aria-label","Gráfico: role a roda do mouse ou pince para dar zoom, arraste para voltar ou avançar no tempo");
-  box.append(cv, el("div","gx-wm","RADAR DE SINAIS"));
-  const pS=el("div","gx-pane"); pS.id="ps"+id; pS.hidden=true; const pR=el("div","gx-pane"); pR.id="pr"+id; pR.hidden=true;
+  const il=el("div","gx-ilist"); il.id="il"+id;
+  box.append(cv, el("div","gx-wm","RADAR DE SINAIS"), il);
+  const pn=el("div","gx-panes"); pn.id="pn"+id;
   const hint=el("div","hint gx-hint"); hint.id="ch"+id;
-  card.append(head,sub,box,pS,pR,hint);
+  card.append(head,sub,box,pn,hint);
   pair.addEventListener("click",e=>{ e.stopPropagation(); gxMenu(g, pair); });
   return card;
 }
@@ -2189,7 +2223,7 @@ function gxRemove(id){
 $("gxAdd").addEventListener("click",()=>{
   gxDefaults(); if(GX.length>=GX_MAX) return toast("Use no máximo "+GX_MAX+" gráficos ao mesmo tempo");
   const used=new Set(GX.map(g=>g.sym)), s=fxList().find(x=>!used.has(x))||fxList()[0], last=GX[GX.length-1];
-  const g={id:++gxSeq, sym:s, tf:last? last.tf : "1m"}; GX.push(g); gxSave(); gxRender(); refresh();
+  const g={id:++gxSeq, sym:s, tf:last? last.tf : "1m", ind: last&&last.ind? last.ind.map(it=>Object.assign(JSON.parse(JSON.stringify(it)),{id:"i"+(++indSeq)})) : undefined}; GX.push(g); gxSave(); gxRender(); refresh();
   setTimeout(()=>{ const c=$("cp"+g.id); c&&c.scrollIntoView({behavior:"smooth",block:"start"}); },80);
 });
 
@@ -2288,10 +2322,9 @@ const tvBase = () => ({ autoSize:true,
   crosshair:{ mode:window.LightweightCharts.CrosshairMode.Normal },
   rightPriceScale:{ borderColor:GXC.line, minimumWidth:PANE_W },
   localization:{ locale:"pt-BR" } });
-const NO_SCALE = ["e200","up","lo","mid","res","sup","bb3u","bb3l"];
 function tvApplyScale(id){
   const t=TV[id]; if(!t) return; const all=!!UI.view.scaleAll[id];
-  NO_SCALE.forEach(k=>t.lines[k].applyOptions({ autoscaleInfoProvider: all? (orig=>orig()) : (()=>null) }));
+  if(t.ind) for(const v of t.ind.values()) if(!v.pane) v.s.forEach(x=>x.applyOptions({ autoscaleInfoProvider: all? (o=>o()) : (()=>null) }));
   t.chart.priceScale("right").applyOptions({ autoScale:true });
   const b=document.querySelector('#zb'+id+' [data-z="scale"]'); if(b){ b.textContent= all? "Tudo" : "Velas"; b.classList.toggle("on", all); }
 }
@@ -2308,38 +2341,16 @@ function tvMake(id){
     rightPriceScale:{ borderColor:GXC.line, minimumWidth:PANE_W, scaleMargins:{top:0.12, bottom:0.08}, entireTextOnly:true },
     timeScale:{ borderColor:GXC.line, timeVisible:true, secondsVisible:false, rightOffset:8, barSpacing:9, minBarSpacing:1.5, fixLeftEdge:true, lockVisibleTimeRangeOnResize:true, tickMarkFormatter:t=>hhmm(t*1000, tfOf()) } }));
   const candles=chart.addCandlestickSeries({ upColor:GXC.up, downColor:GXC.down, wickUpColor:GXC.up, wickDownColor:GXC.down, borderVisible:false, priceFormat:{type:"custom", formatter:p=>fmt(p), minMove:1e-6}, priceLineColor:GXC.acc, priceLineStyle:2 });
-  const L=(color,width,style)=>chart.addLineSeries({ color, lineWidth:width, lineStyle:style||0, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
-  const lines={ bb3u:L(GXC.bb3,1), bb3l:L(GXC.bb3,1), bb2u:L(GXC.bb2,1), bb2l:L(GXC.bb2,1),
-    e200:L("#6b7686",1), e20:L("#f5a623",2), up:L("#FF8A80",1), lo:L("#B9F6CA",1), mid:L("#787B86",1,2), res:L("#FF3B30",2), sup:L("#00E676",2), tb:L("#00B0FF",2) };
-  const t={ chart, candles, lines, key:null, n:0, lastT:0, tf:null, priceLines:[], host, bars:[], subs:[], sync:false };
+  const t={ chart, candles, ind:new Map(), key:null, n:0, lastT:0, tf:null, priceLines:[], host, bars:[], subs:[], sync:false };
   TV[id]=t;
   chart.timeScale().subscribeVisibleLogicalRangeChange(r=>{ tvHint(id); tvSyncSubs(id,r); if(r&&t.n){ const w=Math.round(r.to-r.from); if(w>=10&&Math.abs(w-(UI.view.n[id]||0))>1){ UI.view.n[id]=w; saveView(); tvPresetMark(id); } } });
   chart.subscribeCrosshairMove(p=>{ const d=p&&p.time!=null? p.seriesData.get(candles) : null; tvOhlc(id, d||t.bars[t.bars.length-1]); });
   host.addEventListener("keydown",e=>{ const z={"+":"in","=":"in","-":"out","ArrowLeft":"left","ArrowRight":"right","Home":"now","f":"full","F":"full"}[e.key]; if(z){ e.preventDefault(); z==="full"? tvFull(id) : tvButton(id,z); } });
   host.addEventListener("dblclick",()=>tvButton(id,"now"));
-  tvApplyScale(id); gxPanesOf(id);
+  tvApplyScale(id);
   return t;
 }
-// Painéis de baixo (Estocástico e RSI): gráficos menores com a mesma escala de tempo do gráfico principal
-function gxPanesOf(id){
-  const t=TV[id]; if(!t) return;
-  const want=[["st",$("ps"+id)],["rsi",$("pr"+id)]];
-  want.forEach(([k,host])=>{ if(!host) return; const on=!!UI.ind[k]; let sb=t.subs.find(x=>x.k===k);
-    host.hidden=!on;
-    if(on && !sb){
-      const LC=window.LightweightCharts, base=tvBase(); base.layout.attributionLogo=false; const c=LC.createChart(host, Object.assign(base, { handleScale:false, handleScroll:false,
-        rightPriceScale:{ borderColor:GXC.line, minimumWidth:PANE_W, scaleMargins:{top:0.12,bottom:0.1} }, timeScale:{ visible:false, rightOffset:8 }, crosshair:{ mode:0, horzLine:{visible:false}, vertLine:{visible:true} } }));
-      const mk=(color,style)=>c.addLineSeries({ color, lineWidth:1.5, lineStyle:style||0, priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}}) });
-      sb={k, chart:c, host, a:mk(k==="st"?GXC.k:GXC.rsi), b:k==="st"? mk(GXC.d,2) : null, lab:el("div","gx-plab")};
-      const lv = k==="st"? [80,20] : [55,35];
-      lv.forEach(v=>sb.a.createPriceLine({price:v, color:"#3a4452", lineWidth:1, lineStyle:2, axisLabelVisible:true, title:""}));
-      host.append(sb.lab); t.subs.push(sb);
-      const r=t.chart.timeScale().getVisibleLogicalRange(); if(r) c.timeScale().setVisibleLogicalRange(r);
-    }
-    if(!on && sb){ sb.chart.remove(); sb.lab.remove(); t.subs=t.subs.filter(x=>x!==sb); }
-  });
-}
-function gxPanes(){ Object.keys(TV).forEach(id=>gxPanesOf(+id)); }
+function gxPanes(){ drawChart(); }
 function tvSyncSubs(id, r){ const t=TV[id]; if(!t||!r) return; t.subs.forEach(sb=>{ try{ sb.chart.timeScale().setVisibleLogicalRange(r); }catch(e){} }); }
 function tvOhlc(id, b){
   const e=$("oh"+id); if(!e) return; e.textContent=""; if(!b) return;
@@ -2347,7 +2358,6 @@ function tvOhlc(id, b){
   const it=(k,v,c)=>{ const s=el("span"); s.append(document.createTextNode(k+" "), el("b",c||"",v)); e.append(s); };
   it("A",fmt(b.open)); it("Má",fmt(b.high)); it("Mí",fmt(b.low)); it("F",fmt(b.close),cls);
   e.append(el("span",cls,(ch>=0?"+":"")+pc.toFixed(3).replace(".",",")+"%"));
-  if(UI.ind.bb) e.append(el("span","gx-ind","BB(20,2) BB(20,3)"));
 }
 function tvRetheme(){ /* o painel do gráfico usa cores fixas de terminal escuro */ }
 function tvHint(id){
@@ -2360,7 +2370,7 @@ function tvPresetMark(id){ const n=UI.view.n[id], t=TV[id]; document.querySelect
 function tvDraw(ch,id){
   if(!$("cv"+id)) return;
   const t=TV[id]||tvMake(id), box=t.host.parentElement;
-  if(!ch||!ch.candles.length){ box.classList.add("loading"); $("ch"+id).textContent=ch&&ch.err? ch.err : "Carregando dados…"; if(t.key!==null){ t.candles.setData([]); Object.values(t.lines).forEach(s=>s.setData([])); t.subs.forEach(sb=>{ sb.a.setData([]); sb.b&&sb.b.setData([]); }); } t.key=null; t.bars=[]; tvOhlc(id,null); CD[id]=null; return; }
+  if(!ch||!ch.candles.length){ box.classList.add("loading"); $("ch"+id).textContent=ch&&ch.err? ch.err : "Carregando dados…"; if(t.key!==null){ t.candles.setData([]); for(const v of t.ind.values()) indDrop(t,v); t.ind.clear(); t.subs=[]; } t.key=null; t.bars=[]; tvOhlc(id,null); CD[id]=null; return; }
   box.classList.remove("loading");
   const c=ch.candles, bars=c.map(k=>({time:tvSec(k[0]), open:k[1], high:k[2], low:k[3], close:k[4]}));
   const key=ch.sym+"|"+ch.tf, lastT=c[c.length-1][0];
@@ -2375,27 +2385,15 @@ function tvDraw(ch,id){
     for(let j=from;j<bars.length;j++) t.candles.update(bars[j]);
     t.n=Math.max(t.n,bars.length); t.lastT=lastT;
   } else { t.candles.setData(bars); t.n=bars.length; t.lastT=lastT; }
-  // linhas: com "espaços em branco" onde não há valor, para manter o alinhamento com as velas
-  const ln=(arr,on)=>on&&arr? arr.map((v,j)=>v==null? {time:bars[j].time} : {time:bars[j].time, value:v}) : [];
-  const cl=c.map(k=>k[4]);
-  const bb=UI.ind.bb? [bbands(cl,20,2), bbands(cl,20,3)] : null;
-  t.lines.bb2u.setData(ln(bb&&bb[0].up,!!bb)); t.lines.bb2l.setData(ln(bb&&bb[0].lo,!!bb)); t.lines.bb3u.setData(ln(bb&&bb[1].up,!!bb)); t.lines.bb3l.setData(ln(bb&&bb[1].lo,!!bb));
-  const mm=!!UI.ind.mm, ov=UI.ind.ov&&ch.ov? ch.ov : null;
-  t.lines.e20.setData(ln(ch.e20,mm)); t.lines.e200.setData(ln(ch.e200,mm));
-  ["up","lo","mid","res","sup"].forEach(k=>t.lines[k].setData(ln(ov&&ov[k],!!ov)));
-  t.lines.tb.setData(ov? ov.tb.map((v,j)=>v==null? {time:bars[j].time} : (j===0||ov.tb[j-1]==null? {time:bars[j].time, value:v} : {time:bars[j].time, value:v, color:v-ov.tb[j-1]>=0?"#00B0FF":"#FF5252"})) : []);
+  // indicadores configurados neste gráfico (linhas com "espaços em branco" para manter o alinhamento com as velas)
+  const g=GX.find(x=>x.id===id), indMarks=g? indRender(id, g, c, bars) : [];
   // marcações: sinais do indicador MElhor e as entradas dos robôs (COMPRA/VENDA, com o resultado)
   const byT=new Map(), first=bars[0].time;
-  if(ov) ov.sig.forEach((d,j)=>{ if(d) byT.set(bars[j].time+"o", {time:bars[j].time, position:d==="buy"?"belowBar":"aboveBar", shape:d==="buy"?"arrowUp":"arrowDown", color:d==="buy"?"#00C800":"#FF0000", size:0.6}); });
+  indMarks.forEach((m,k)=>byT.set(m.time+"o"+k, m));
   (ch.marks||[]).forEach(m=>{ const tt=tvSec(m.t); if(tt<first) return; const col= m.result==="win"? GXC.up : m.result==="loss"? GXC.down : "#38bdf8";
     byT.set(tt+"r"+m.robot, {time:tt, position:m.dir==="buy"?"belowBar":"aboveBar", shape:m.dir==="buy"?"arrowUp":"arrowDown", color:col, size:1.2, text:(m.dir==="buy"?"COMPRA":"VENDA")+(m.result==="win"?" ✓":m.result==="loss"?" ✗":"")}); });
   t.candles.setMarkers([...byT.values()].sort((a,b)=>a.time-b.time));
   t.priceLines.forEach(p=>t.candles.removePriceLine(p)); t.priceLines=(ch.ops||[]).map(o=>t.candles.createPriceLine({price:o.entry, color:o.dir==="buy"?GXC.up:GXC.down, lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(o.dir==="buy"?"▲ COMPRA":"▼ VENDA")+" · R"+(o.robot+1)}));
-  // painéis de baixo
-  t.subs.forEach(sb=>{
-    if(sb.k==="st"){ const S=stoch(c,5,3,3); sb.a.setData(ln(S.K,true)); sb.b.setData(ln(S.D,true)); const k=S.K[S.K.length-1], d=S.D[S.D.length-1]; sb.lab.textContent="Estocástico(5,3,3) "+(k!=null?k.toFixed(2):"—")+"  "+(d!=null?d.toFixed(2):"—"); }
-    else { const R=rsi(cl,14); sb.a.setData(ln(R,true)); const v=R[R.length-1]; sb.lab.textContent="RSI(14) "+(v!=null?v.toFixed(2):"—"); }
-    const r=t.chart.timeScale().getVisibleLogicalRange(); if(r) sb.chart.timeScale().setVisibleLogicalRange(r); });
   tvHint(id); tvOhlc(id, bars[bars.length-1]);
   CD[id]= ch.nextIn!=null? {end:Date.now()+ch.nextIn*1000} : null;
 }
@@ -2423,6 +2421,188 @@ function tvFull(id, force){
   setTimeout(()=>{ if(!hasTV()) drawChart(); if(TV[id]&&TV[id].host) TV[id].host.focus({preventScroll:true}); }, 60);
 }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !gxMenuEl){ const p=document.querySelector(".gx-chart.maxi"); if(p) tvFull(+p.dataset.id, false); } });
+
+/* ===== Indicadores configuráveis de cada gráfico: adicionar, remover, ocultar e configurar (parâmetros e cores) ===== */
+const P_ = (k,l,def,min,max,step) => ({k,l,def,min,max,step:step||1});
+const IND_CAT = {
+  sma:{ name:"Média móvel simples (SMA)", place:"main", params:[P_("n","Período",20,1,500)], colors:[["c","Linha","#f5a623"]], label:p=>"SMA("+p.n+")" },
+  ema:{ name:"Média móvel exponencial (EMA)", place:"main", params:[P_("n","Período",50,1,500)], colors:[["c","Linha","#4C8BF5"]], label:p=>"EMA("+p.n+")" },
+  bb: { name:"Bandas de Bollinger", place:"main", params:[P_("n","Período",20,2,300),P_("m","Desvios",2,0.1,10,0.1)], colors:[["c","Bandas","#E5C24A"],["mc","Média","#8a7a3c"]], flags:[["mid","Mostrar a média",false]], label:p=>"BB("+p.n+","+p.m+")" },
+  don:{ name:"Canal Donchian", place:"main", params:[P_("n","Período",20,2,300)], colors:[["c","Canal","#26c6da"]], label:p=>"Donchian("+p.n+")" },
+  ov: { name:"Indicador MElhor (S/R + canal)", place:"main", params:[P_("sr","Período S/R",45,5,300),P_("trend","Período tendência",34,2,300),P_("mult","Desvio do canal",1.5,0.1,10,0.1)], colors:[["res","Resistência","#FF3B30"],["sup","Suporte","#00E676"],["tb","Guia de tendência","#00B0FF"],["ch","Canal","#FF8A80"]], flags:[["sig","Setas de toque no S/R",true]], label:p=>"MElhor("+p.sr+","+p.trend+","+p.mult+")" },
+  st: { name:"Estocástico", place:"pane", params:[P_("k","%K",5,1,100),P_("sk","Suavização %K",3,1,50),P_("d","%D",3,1,50),P_("hi","Nível alto",80,1,99),P_("lo","Nível baixo",20,1,99)], colors:[["c","%K","#2ec4b6"],["c2","%D","#f0454f"]], label:p=>"Estocástico("+p.k+","+p.sk+","+p.d+")" },
+  rsi:{ name:"RSI (índice de força relativa)", place:"pane", params:[P_("n","Período",14,2,100),P_("hi","Nível alto",55,1,99),P_("lo","Nível baixo",35,1,99)], colors:[["c","Linha","#4C8BF5"]], label:p=>"RSI("+p.n+")" },
+  macd:{ name:"MACD", place:"pane", params:[P_("f","Rápida",12,1,200),P_("s","Lenta",26,2,300),P_("g","Sinal",9,1,100)], colors:[["c","MACD","#4C8BF5"],["c2","Sinal","#f5a623"],["hu","Histograma alta","#22c98a"],["hd","Histograma baixa","#f0454f"]], label:p=>"MACD("+p.f+","+p.s+","+p.g+")" },
+  cci:{ name:"CCI", place:"pane", params:[P_("n","Período",20,2,200),P_("hi","Nível alto",100,1,500),P_("lo","Nível baixo",-100,-500,-1)], colors:[["c","Linha","#c084fc"]], label:p=>"CCI("+p.n+")" },
+  wr: { name:"Williams %R", place:"pane", params:[P_("n","Período",14,2,200),P_("hi","Nível alto",-20,-99,-1),P_("lo","Nível baixo",-80,-99,-1)], colors:[["c","Linha","#f472b6"]], label:p=>"Williams %R("+p.n+")" },
+  atr:{ name:"ATR (volatilidade)", place:"pane", params:[P_("n","Período",14,1,200)], colors:[["c","Linha","#fbbf24"]], label:p=>"ATR("+p.n+")" },
+};
+const IND_MAX = 10, PANE_MAX = 4;
+let indSeq = Date.now()%100000;
+function indNew(type, over){
+  const C0=IND_CAT[type], it={id:"i"+(++indSeq), type, on:true, p:{}, c:{}, f:{}};
+  C0.params.forEach(x=>it.p[x.k]=x.def); C0.colors.forEach(([k,,d])=>it.c[k]=d); (C0.flags||[]).forEach(([k,,d])=>it.f[k]=d);
+  if(over){ Object.assign(it.p, over.p||{}); Object.assign(it.c, over.c||{}); }
+  return it;
+}
+const indDefaults = () => [indNew("bb",{p:{n:20,m:2},c:{c:"#E5C24A"}}), indNew("bb",{p:{n:20,m:3},c:{c:"#4C7BF0"}}), indNew("st"), indNew("rsi")];
+// garante a lista de indicadores de cada gráfico (e corrige dados antigos ou inválidos)
+function indOf(g){
+  if(!Array.isArray(g.ind)) g.ind=indDefaults();
+  g.ind=g.ind.filter(it=>it&&IND_CAT[it.type]).slice(0,IND_MAX);
+  g.ind.forEach(it=>{ const C0=IND_CAT[it.type]; it.p=it.p||{}; it.c=it.c||{}; it.f=it.f||{};
+    C0.params.forEach(x=>{ let v=+it.p[x.k]; if(!isFinite(v)) v=x.def; it.p[x.k]=Math.min(x.max,Math.max(x.min,v)); });
+    C0.colors.forEach(([k,,d])=>{ if(!/^#[0-9a-f]{6}$/i.test(it.c[k]||"")) it.c[k]=d; });
+    (C0.flags||[]).forEach(([k,,d])=>{ if(typeof it.f[k]!=="boolean") it.f[k]=d; }); });
+  return g.ind;
+}
+const indLabel = it => IND_CAT[it.type].label(it.p);
+
+/* ----- Cálculos ----- */
+function emaA(a,n){ const o=Array(a.length).fill(null), k=2/(n+1); let e=null, s=0, c=0; for(let i=0;i<a.length;i++){ const v=a[i]; if(v==null) continue; if(e==null){ s+=v; c++; if(c===n){ e=s/n; o[i]=e; } } else { e=v*k+e*(1-k); o[i]=e; } } return o; }
+function donch(c,n){ const up=[], lo=[], md=[]; for(let i=0;i<c.length;i++){ if(i<n-1){ up.push(null); lo.push(null); md.push(null); continue; } let h=-Infinity,l=Infinity; for(let j=i-n+1;j<=i;j++){ h=Math.max(h,c[j][2]); l=Math.min(l,c[j][3]); } up.push(h); lo.push(l); md.push((h+l)/2); } return {up,lo,md}; }
+function macdA(cl,f,s,g){ const a=emaA(cl,f), b=emaA(cl,s), m=cl.map((_,i)=>a[i]!=null&&b[i]!=null? a[i]-b[i] : null), sg=emaA(m,g); return {m, sg, h:m.map((v,i)=>v!=null&&sg[i]!=null? v-sg[i] : null)}; }
+function cciA(c,n){ const tp=c.map(k=>(k[2]+k[3]+k[4])/3), ma=smaA(tp,n); return tp.map((v,i)=>{ if(ma[i]==null) return null; let md=0; for(let j=i-n+1;j<=i;j++) md+=Math.abs(tp[j]-ma[i]); md/=n; return md? (v-ma[i])/(0.015*md) : 0; }); }
+function wrA(c,n){ return c.map((k,i)=>{ if(i<n-1) return null; let h=-Infinity,l=Infinity; for(let j=i-n+1;j<=i;j++){ h=Math.max(h,c[j][2]); l=Math.min(l,c[j][3]); } return h>l? (h-k[4])/(h-l)*-100 : -50; }); }
+function atrA(c,n){ const tr=c.map((k,i)=>i? Math.max(k[2]-k[3], Math.abs(k[2]-c[i-1][4]), Math.abs(k[3]-c[i-1][4])) : k[2]-k[3]); const o=Array(c.length).fill(null); let a=null; for(let i=0;i<c.length;i++){ if(i<n-1) continue; if(a==null){ let s=0; for(let j=i-n+1;j<=i;j++) s+=tr[j]; a=s/n; } else a=(a*(n-1)+tr[i])/n; o[i]=a; } return o; }
+
+/* ----- Desenho no gráfico ----- */
+const indSig = it => JSON.stringify([it.type,it.on,it.p,it.c,it.f]);
+function indLine(chart, color, width, style, pane){ return chart.addLineSeries({ color, lineWidth:width||1, lineStyle:style||0, priceLineVisible:false, lastValueVisible:!!pane, crosshairMarkerVisible:false }); }
+// cria (ou recria, se a configuração mudou) as séries de cada indicador e preenche com os dados
+function indRender(id, g, c, bars){
+  const t=TV[id]; if(!t) return []; t.ind=t.ind||new Map();
+  const list=indOf(g), keep=new Set(list.map(it=>it.id)), marks=[];
+  // remove indicadores apagados ou alterados
+  for(const [k,v] of t.ind){ const it=list.find(x=>x.id===k); if(!keep.has(k) || !it || v.sig!==indSig(it)){ indDrop(t,v); t.ind.delete(k); } }
+  const cl=c.map(k=>k[4]), ws=(arr)=>arr.map((v,j)=>v==null? {time:bars[j].time} : {time:bars[j].time, value:v});
+  const all=!!UI.view.scaleAll[id];
+  let paneN=0;
+  list.forEach(it=>{
+    if(!it.on) return; const C0=IND_CAT[it.type]; let v=t.ind.get(it.id);
+    if(C0.place==="pane" && !v && paneN>=PANE_MAX) return;
+    if(!v){ v=indMake(t, id, it); t.ind.set(it.id, v); }
+    if(C0.place==="pane") paneN++;
+    const p=it.p;
+    if(it.type==="sma") v.s[0].setData(ws(smaA(cl,p.n)));
+    else if(it.type==="ema") v.s[0].setData(ws(emaA(cl,p.n)));
+    else if(it.type==="bb"){ const B=bbands(cl,p.n,p.m); v.s[0].setData(ws(B.up)); v.s[1].setData(ws(B.lo)); if(v.s[2]) v.s[2].setData(ws(B.m)); }
+    else if(it.type==="don"){ const D=donch(c,p.n); v.s[0].setData(ws(D.up)); v.s[1].setData(ws(D.lo)); v.s[2].setData(ws(D.md)); }
+    else if(it.type==="ov"){ const O=C.ovCalc(c.map(k=>({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4]})), {sr:p.sr, trend:p.trend, mult:p.mult});
+      v.s[0].setData(ws(O.res)); v.s[1].setData(ws(O.sup)); v.s[2].setData(ws(O.mid)); v.s[4].setData(ws(O.up)); v.s[5].setData(ws(O.lo));
+      v.s[3].setData(O.tb.map((x,j)=>x==null? {time:bars[j].time} : {time:bars[j].time, value:x, color: j&&O.tb[j-1]!=null&&x-O.tb[j-1]<0? "#FF5252" : it.c.tb}));
+      if(it.f.sig) O.sig.forEach((d,j)=>{ if(d && j<bars.length-1) marks.push({time:bars[j].time, position:d==="buy"?"belowBar":"aboveBar", shape:d==="buy"?"arrowUp":"arrowDown", color:d==="buy"?"#00C800":"#FF0000", size:0.6}); }); }
+    else if(it.type==="st"){ const S=stoch(c,p.k,p.sk,p.d); v.s[0].setData(ws(S.K)); v.s[1].setData(ws(S.D)); v.val=[S.K[S.K.length-1],S.D[S.D.length-1]]; }
+    else if(it.type==="rsi"){ const R=rsi(cl,p.n); v.s[0].setData(ws(R)); v.val=[R[R.length-1]]; }
+    else if(it.type==="macd"){ const M=macdA(cl,p.f,p.s,p.g); v.s[0].setData(M.h.map((x,j)=>x==null? {time:bars[j].time} : {time:bars[j].time, value:x, color:x>=0? it.c.hu : it.c.hd})); v.s[1].setData(ws(M.m)); v.s[2].setData(ws(M.sg)); v.val=[M.m[M.m.length-1],M.sg[M.sg.length-1]]; }
+    else if(it.type==="cci"){ const X=cciA(c,p.n); v.s[0].setData(ws(X)); v.val=[X[X.length-1]]; }
+    else if(it.type==="wr"){ const X=wrA(c,p.n); v.s[0].setData(ws(X)); v.val=[X[X.length-1]]; }
+    else if(it.type==="atr"){ const X=atrA(c,p.n); v.s[0].setData(ws(X)); v.val=[X[X.length-1]]; }
+    if(v.pane){ const f=x=>x==null? "—" : (it.type==="atr"? fmt(x) : Math.abs(x)<10? x.toFixed(4) : x.toFixed(2)); v.lab.textContent=indLabel(it)+"  "+(v.val||[]).map(f).join("  ");
+      const r=t.chart.timeScale().getVisibleLogicalRange(); if(r) v.chart.timeScale().setVisibleLogicalRange(r); }
+    else v.s.forEach(s=>s.applyOptions({ autoscaleInfoProvider: all? (o=>o()) : (()=>null) }));
+  });
+  t.subs=[...t.ind.values()].filter(v=>v.pane);
+  indLegend(id, g);
+  return marks;
+}
+function indDrop(t, v){ try{ if(v.pane){ v.chart.remove(); v.host.remove(); } else v.s.forEach(s=>t.chart.removeSeries(s)); }catch(e){} }
+function indMake(t, id, it){
+  const C0=IND_CAT[it.type], c=it.c;
+  if(C0.place==="main"){
+    const ch=t.chart, s=[];
+    if(it.type==="sma"||it.type==="ema") s.push(indLine(ch,c.c,2));
+    else if(it.type==="bb"){ s.push(indLine(ch,c.c,1), indLine(ch,c.c,1)); if(it.f.mid) s.push(indLine(ch,c.mc,1,2)); }
+    else if(it.type==="don") s.push(indLine(ch,c.c,1), indLine(ch,c.c,1), indLine(ch,c.c,1,2));
+    else if(it.type==="ov") s.push(indLine(ch,c.res,2), indLine(ch,c.sup,2), indLine(ch,"#787B86",1,2), indLine(ch,c.tb,2), indLine(ch,c.ch,1), indLine(ch,c.ch,1));
+    return {sig:indSig(it), s, pane:false};
+  }
+  // painel abaixo do gráfico, com a mesma escala de tempo
+  const wrap=$("pn"+id), host=el("div","gx-pane"); wrap.append(host);
+  const LC=window.LightweightCharts, base=tvBase(); base.layout.attributionLogo=false;
+  const chart=LC.createChart(host, Object.assign(base, { handleScale:false, handleScroll:false,
+    rightPriceScale:{ borderColor:GXC.line, minimumWidth:PANE_W, scaleMargins:{top:0.14,bottom:0.1} }, timeScale:{ visible:false, rightOffset:8 }, crosshair:{ mode:0, horzLine:{visible:false}, vertLine:{visible:true} } }));
+  const fixed = (it.type==="st"||it.type==="rsi")? ()=>({priceRange:{minValue:0,maxValue:100}}) : it.type==="wr"? ()=>({priceRange:{minValue:-100,maxValue:0}}) : undefined;
+  const L=(col,style)=>chart.addLineSeries({ color:col, lineWidth:1.5, lineStyle:style||0, priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, autoscaleInfoProvider:fixed });
+  const s=[];
+  if(it.type==="st") s.push(L(c.c), L(c.c2,2));
+  else if(it.type==="macd") s.push(chart.addHistogramSeries({ priceLineVisible:false, lastValueVisible:false }), L(c.c), L(c.c2));
+  else s.push(L(c.c));
+  if(it.p.hi!=null) [it.p.hi,it.p.lo].forEach(v=>s[0].createPriceLine({price:v, color:"#3a4452", lineWidth:1, lineStyle:2, axisLabelVisible:true, title:""}));
+  if(it.type==="macd"||it.type==="cci") s[s.length-1].createPriceLine({price:0, color:"#2a3340", lineWidth:1, lineStyle:0, axisLabelVisible:false, title:""});
+  const lab=el("div","gx-plab"); host.append(lab);
+  const tools=el("div","gx-ptools"), ed=el("button",null,"⚙"), rm=el("button",null,"✕"); ed.type=rm.type="button"; ed.title="Configurar"; rm.title="Remover indicador";
+  ed.addEventListener("click",()=>indPanel(id, it.id)); rm.addEventListener("click",()=>indRemove(id, it.id)); tools.append(ed,rm); host.append(tools);
+  const r=t.chart.timeScale().getVisibleLogicalRange(); if(r) chart.timeScale().setVisibleLogicalRange(r);
+  return {sig:indSig(it), s, pane:true, chart, host, lab, k:it.type};
+}
+// legenda dos indicadores do gráfico principal (toque para configurar)
+function indLegend(id, g){
+  const box=$("il"+id); if(!box) return; box.textContent="";
+  indOf(g).filter(it=>IND_CAT[it.type].place==="main").forEach(it=>{
+    const b=el("button","gx-ichip"+(it.on?"":" off")); b.type="button"; b.title="Configurar "+IND_CAT[it.type].name;
+    const sw=el("i"); sw.style.background=it.c[Object.keys(it.c)[0]]; b.append(sw, document.createTextNode(indLabel(it)));
+    b.addEventListener("click",()=>indPanel(id, it.id)); box.append(b); });
+}
+function indChanged(id){ const g=GX.find(x=>x.id===id); if(!g) return; gxSave(); drawChart(); if($("indModal")&&!$("indModal").hidden) indPanelBody(); }
+function indRemove(id, iid){ const g=GX.find(x=>x.id===id); if(!g) return; g.ind=indOf(g).filter(x=>x.id!==iid); indChanged(id); }
+
+/* ----- Janela de indicadores ----- */
+let IP={id:null, open:null};
+function indModalEl(){
+  let m=$("indModal"); if(m) return m;
+  m=el("div","modal-bg ind-modal"); m.id="indModal"; m.hidden=true; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-labelledby","indTitle");
+  const box=el("div","modal ind-box"), h=el("h2"); h.id="indTitle"; const body=el("div","ind-body"); body.id="indBody";
+  const act=el("div","modal-actions"), all=el("button","btn","Aplicar a todos os gráficos"), def=el("button","btn","Restaurar padrão"), ok=el("button","btn primary","Fechar");
+  [all,def,ok].forEach(b=>b.type="button");
+  all.addEventListener("click",()=>{ const g=GX.find(x=>x.id===IP.id); if(!g) return; GX.forEach(o=>{ if(o!==g) o.ind=indOf(g).map(it=>Object.assign(JSON.parse(JSON.stringify(it)),{id:"i"+(++indSeq)})); }); gxSave(); drawChart(); toast("Indicadores aplicados a todos os gráficos"); });
+  def.addEventListener("click",()=>{ const g=GX.find(x=>x.id===IP.id); if(!g) return; g.ind=indDefaults(); IP.open=null; indChanged(IP.id); });
+  ok.addEventListener("click",()=>{ m.hidden=true; });
+  m.addEventListener("click",e=>{ if(e.target===m) m.hidden=true; });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!m.hidden){ e.stopPropagation(); m.hidden=true; } }, true);
+  act.append(def,all,ok); box.append(h,body,act); m.append(box); document.body.append(m); return m;
+}
+function indPanel(id, openId){ IP={id, open:openId||null}; const m=indModalEl(); indPanelBody(); m.hidden=false; }
+function indPanelBody(){
+  const g=GX.find(x=>x.id===IP.id), body=$("indBody"); if(!g||!body) return; const list=indOf(g);
+  $("indTitle").textContent="Indicadores · "+g.sym+" "+C.MT[g.tf];
+  body.textContent="";
+  // adicionar
+  const add=el("div","ind-add"), sel=el("select"), btn=el("button","btn primary","＋ Adicionar"); btn.type="button"; sel.setAttribute("aria-label","Indicador para adicionar");
+  const og1=el("optgroup"); og1.label="No gráfico"; const og2=el("optgroup"); og2.label="Em painel abaixo";
+  Object.entries(IND_CAT).forEach(([k,v])=>{ const o=el("option",null,v.name); o.value=k; (v.place==="main"?og1:og2).append(o); }); sel.append(og1,og2);
+  btn.addEventListener("click",()=>{ if(list.length>=IND_MAX) return toast("Use no máximo "+IND_MAX+" indicadores por gráfico");
+    const type=sel.value; if(IND_CAT[type].place==="pane" && list.filter(x=>x.on&&IND_CAT[x.type].place==="pane").length>=PANE_MAX) return toast("Use no máximo "+PANE_MAX+" painéis abaixo do gráfico");
+    const it=indNew(type); g.ind.push(it); IP.open=it.id; indChanged(g.id); });
+  add.append(sel,btn); body.append(add);
+  if(!list.length) body.append(el("p","hint","Nenhum indicador neste gráfico. Escolha um acima e toque em Adicionar."));
+  const ul=el("ul","ind-list"); body.append(ul);
+  list.forEach((it,idx)=>{
+    const C0=IND_CAT[it.type], li=el("li","ind-item"+(it.on?"":" off")+(IP.open===it.id?" open":""));
+    const row=el("div","ind-row");
+    const sw=el("span","ind-sw"); C0.colors.slice(0,2).forEach(([k])=>{ const i=el("i"); i.style.background=it.c[k]; sw.append(i); });
+    const nm=el("div","ind-nm"); nm.append(el("b",null,indLabel(it)), el("small",null,C0.name+(C0.place==="pane"?" · painel abaixo":" · no gráfico")));
+    const eye=el("button","ind-b",it.on?"👁":"🚫"); eye.type="button"; eye.title=it.on?"Ocultar":"Mostrar"; eye.setAttribute("aria-pressed",String(it.on));
+    eye.addEventListener("click",()=>{ it.on=!it.on; indChanged(g.id); });
+    const up=el("button","ind-b","↑"); up.type="button"; up.title="Subir"; up.disabled=idx===0; up.addEventListener("click",()=>{ list.splice(idx-1,0,list.splice(idx,1)[0]); indChanged(g.id); });
+    const cfg=el("button","ind-b","⚙"); cfg.type="button"; cfg.title="Configurar"; cfg.setAttribute("aria-expanded",String(IP.open===it.id)); cfg.addEventListener("click",()=>{ IP.open= IP.open===it.id? null : it.id; indPanelBody(); });
+    const rm=el("button","ind-b ind-rm","🗑"); rm.type="button"; rm.title="Remover"; rm.addEventListener("click",()=>indRemove(g.id,it.id));
+    row.append(sw,nm,eye,up,cfg,rm); li.append(row);
+    if(IP.open===it.id){
+      const f=el("div","ind-form");
+      C0.params.forEach(x=>{ const lb=el("label","ind-f"), inp=el("input"); inp.type="number"; inp.min=x.min; inp.max=x.max; inp.step=x.step; inp.value=it.p[x.k]; inp.setAttribute("inputmode","decimal");
+        inp.addEventListener("change",()=>{ let v=parseFloat(String(inp.value).replace(",",".")); if(!isFinite(v)) v=x.def; v=Math.min(x.max,Math.max(x.min,v)); if(x.step>=1) v=Math.round(v); it.p[x.k]=v; inp.value=v; indChanged(g.id); });
+        lb.append(el("span",null,x.l), inp); f.append(lb); });
+      C0.colors.forEach(([k,l])=>{ const lb=el("label","ind-f ind-c"), inp=el("input"); inp.type="color"; inp.value=it.c[k];
+        inp.addEventListener("input",()=>{ it.c[k]=inp.value; indChanged(g.id); }); lb.append(el("span",null,l), inp); f.append(lb); });
+      (C0.flags||[]).forEach(([k,l])=>{ const lb=el("label","check-line ind-chk"), inp=el("input"); inp.type="checkbox"; inp.checked=!!it.f[k];
+        inp.addEventListener("change",()=>{ it.f[k]=inp.checked; indChanged(g.id); }); lb.append(inp, document.createTextNode(" "+l)); f.append(lb); });
+      li.append(f);
+    }
+    ul.append(li);
+  });
+  body.append(el("p","hint","As mudanças aparecem na hora e ficam salvas neste aparelho. Os robôs continuam usando as configurações da estratégia de cada um."));
+}
 
 boot();
 })();

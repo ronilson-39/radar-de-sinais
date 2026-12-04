@@ -59,7 +59,8 @@ function gxCard(g){
   const rf=el("button","gx-ic","⟳"); rf.type="button"; rf.title="Voltar para a vela atual e ajustar a escala"; rf.addEventListener("click",()=>{ tvButton(id,"now"); refresh(); });
   const fu=el("button","gx-ic","⤢"); fu.type="button"; fu.title="Tela cheia (Esc para sair)"; fu.dataset.z="full"; fu.addEventListener("click",()=>tvFull(id));
   const rm=el("button","gx-ic gx-rm","✕"); rm.type="button"; rm.title="Remover este gráfico"; rm.addEventListener("click",()=>gxRemove(id));
-  tools.append(rf,fu,rm); head.append(pair,tfs,tools);
+  const fx=el("button","gx-ic gx-fx","ƒx"); fx.type="button"; fx.title="Indicadores: adicionar, remover e configurar"; fx.addEventListener("click",()=>{ if(!hasTV()) return toast("Os indicadores precisam do gráfico da TradingView: abra o app com internet uma vez"); indPanel(id); });
+  tools.append(fx,rf,fu,rm); head.append(pair,tfs,tools);
   const sub=el("div","gx-sub");
   const st=el("span","gx-status"); st.id="gs"+id; st.textContent="Carregando…";
   const zb=el("div","zbar"); zb.id="zb"+id; zb.setAttribute("role","group"); zb.setAttribute("aria-label","Zoom");
@@ -70,10 +71,11 @@ function gxCard(g){
   sub.append(st,zb);
   const box=el("div","chart-box gx-box loading");
   const cv=el("canvas"); cv.id="cv"+id; cv.tabIndex=0; cv.setAttribute("role","img"); cv.setAttribute("aria-label","Gráfico: role a roda do mouse ou pince para dar zoom, arraste para voltar ou avançar no tempo");
-  box.append(cv, el("div","gx-wm","RADAR DE SINAIS"));
-  const pS=el("div","gx-pane"); pS.id="ps"+id; pS.hidden=true; const pR=el("div","gx-pane"); pR.id="pr"+id; pR.hidden=true;
+  const il=el("div","gx-ilist"); il.id="il"+id;
+  box.append(cv, el("div","gx-wm","RADAR DE SINAIS"), il);
+  const pn=el("div","gx-panes"); pn.id="pn"+id;
   const hint=el("div","hint gx-hint"); hint.id="ch"+id;
-  card.append(head,sub,box,pS,pR,hint);
+  card.append(head,sub,box,pn,hint);
   pair.addEventListener("click",e=>{ e.stopPropagation(); gxMenu(g, pair); });
   return card;
 }
@@ -86,7 +88,7 @@ function gxRemove(id){
 $("gxAdd").addEventListener("click",()=>{
   gxDefaults(); if(GX.length>=GX_MAX) return toast("Use no máximo "+GX_MAX+" gráficos ao mesmo tempo");
   const used=new Set(GX.map(g=>g.sym)), s=fxList().find(x=>!used.has(x))||fxList()[0], last=GX[GX.length-1];
-  const g={id:++gxSeq, sym:s, tf:last? last.tf : "1m"}; GX.push(g); gxSave(); gxRender(); refresh();
+  const g={id:++gxSeq, sym:s, tf:last? last.tf : "1m", ind: last&&last.ind? last.ind.map(it=>Object.assign(JSON.parse(JSON.stringify(it)),{id:"i"+(++indSeq)})) : undefined}; GX.push(g); gxSave(); gxRender(); refresh();
   setTimeout(()=>{ const c=$("cp"+g.id); c&&c.scrollIntoView({behavior:"smooth",block:"start"}); },80);
 });
 
@@ -185,10 +187,9 @@ const tvBase = () => ({ autoSize:true,
   crosshair:{ mode:window.LightweightCharts.CrosshairMode.Normal },
   rightPriceScale:{ borderColor:GXC.line, minimumWidth:PANE_W },
   localization:{ locale:"pt-BR" } });
-const NO_SCALE = ["e200","up","lo","mid","res","sup","bb3u","bb3l"];
 function tvApplyScale(id){
   const t=TV[id]; if(!t) return; const all=!!UI.view.scaleAll[id];
-  NO_SCALE.forEach(k=>t.lines[k].applyOptions({ autoscaleInfoProvider: all? (orig=>orig()) : (()=>null) }));
+  if(t.ind) for(const v of t.ind.values()) if(!v.pane) v.s.forEach(x=>x.applyOptions({ autoscaleInfoProvider: all? (o=>o()) : (()=>null) }));
   t.chart.priceScale("right").applyOptions({ autoScale:true });
   const b=document.querySelector('#zb'+id+' [data-z="scale"]'); if(b){ b.textContent= all? "Tudo" : "Velas"; b.classList.toggle("on", all); }
 }
@@ -205,38 +206,16 @@ function tvMake(id){
     rightPriceScale:{ borderColor:GXC.line, minimumWidth:PANE_W, scaleMargins:{top:0.12, bottom:0.08}, entireTextOnly:true },
     timeScale:{ borderColor:GXC.line, timeVisible:true, secondsVisible:false, rightOffset:8, barSpacing:9, minBarSpacing:1.5, fixLeftEdge:true, lockVisibleTimeRangeOnResize:true, tickMarkFormatter:t=>hhmm(t*1000, tfOf()) } }));
   const candles=chart.addCandlestickSeries({ upColor:GXC.up, downColor:GXC.down, wickUpColor:GXC.up, wickDownColor:GXC.down, borderVisible:false, priceFormat:{type:"custom", formatter:p=>fmt(p), minMove:1e-6}, priceLineColor:GXC.acc, priceLineStyle:2 });
-  const L=(color,width,style)=>chart.addLineSeries({ color, lineWidth:width, lineStyle:style||0, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
-  const lines={ bb3u:L(GXC.bb3,1), bb3l:L(GXC.bb3,1), bb2u:L(GXC.bb2,1), bb2l:L(GXC.bb2,1),
-    e200:L("#6b7686",1), e20:L("#f5a623",2), up:L("#FF8A80",1), lo:L("#B9F6CA",1), mid:L("#787B86",1,2), res:L("#FF3B30",2), sup:L("#00E676",2), tb:L("#00B0FF",2) };
-  const t={ chart, candles, lines, key:null, n:0, lastT:0, tf:null, priceLines:[], host, bars:[], subs:[], sync:false };
+  const t={ chart, candles, ind:new Map(), key:null, n:0, lastT:0, tf:null, priceLines:[], host, bars:[], subs:[], sync:false };
   TV[id]=t;
   chart.timeScale().subscribeVisibleLogicalRangeChange(r=>{ tvHint(id); tvSyncSubs(id,r); if(r&&t.n){ const w=Math.round(r.to-r.from); if(w>=10&&Math.abs(w-(UI.view.n[id]||0))>1){ UI.view.n[id]=w; saveView(); tvPresetMark(id); } } });
   chart.subscribeCrosshairMove(p=>{ const d=p&&p.time!=null? p.seriesData.get(candles) : null; tvOhlc(id, d||t.bars[t.bars.length-1]); });
   host.addEventListener("keydown",e=>{ const z={"+":"in","=":"in","-":"out","ArrowLeft":"left","ArrowRight":"right","Home":"now","f":"full","F":"full"}[e.key]; if(z){ e.preventDefault(); z==="full"? tvFull(id) : tvButton(id,z); } });
   host.addEventListener("dblclick",()=>tvButton(id,"now"));
-  tvApplyScale(id); gxPanesOf(id);
+  tvApplyScale(id);
   return t;
 }
-// Painéis de baixo (Estocástico e RSI): gráficos menores com a mesma escala de tempo do gráfico principal
-function gxPanesOf(id){
-  const t=TV[id]; if(!t) return;
-  const want=[["st",$("ps"+id)],["rsi",$("pr"+id)]];
-  want.forEach(([k,host])=>{ if(!host) return; const on=!!UI.ind[k]; let sb=t.subs.find(x=>x.k===k);
-    host.hidden=!on;
-    if(on && !sb){
-      const LC=window.LightweightCharts, base=tvBase(); base.layout.attributionLogo=false; const c=LC.createChart(host, Object.assign(base, { handleScale:false, handleScroll:false,
-        rightPriceScale:{ borderColor:GXC.line, minimumWidth:PANE_W, scaleMargins:{top:0.12,bottom:0.1} }, timeScale:{ visible:false, rightOffset:8 }, crosshair:{ mode:0, horzLine:{visible:false}, vertLine:{visible:true} } }));
-      const mk=(color,style)=>c.addLineSeries({ color, lineWidth:1.5, lineStyle:style||0, priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}}) });
-      sb={k, chart:c, host, a:mk(k==="st"?GXC.k:GXC.rsi), b:k==="st"? mk(GXC.d,2) : null, lab:el("div","gx-plab")};
-      const lv = k==="st"? [80,20] : [55,35];
-      lv.forEach(v=>sb.a.createPriceLine({price:v, color:"#3a4452", lineWidth:1, lineStyle:2, axisLabelVisible:true, title:""}));
-      host.append(sb.lab); t.subs.push(sb);
-      const r=t.chart.timeScale().getVisibleLogicalRange(); if(r) c.timeScale().setVisibleLogicalRange(r);
-    }
-    if(!on && sb){ sb.chart.remove(); sb.lab.remove(); t.subs=t.subs.filter(x=>x!==sb); }
-  });
-}
-function gxPanes(){ Object.keys(TV).forEach(id=>gxPanesOf(+id)); }
+function gxPanes(){ drawChart(); }
 function tvSyncSubs(id, r){ const t=TV[id]; if(!t||!r) return; t.subs.forEach(sb=>{ try{ sb.chart.timeScale().setVisibleLogicalRange(r); }catch(e){} }); }
 function tvOhlc(id, b){
   const e=$("oh"+id); if(!e) return; e.textContent=""; if(!b) return;
@@ -244,7 +223,6 @@ function tvOhlc(id, b){
   const it=(k,v,c)=>{ const s=el("span"); s.append(document.createTextNode(k+" "), el("b",c||"",v)); e.append(s); };
   it("A",fmt(b.open)); it("Má",fmt(b.high)); it("Mí",fmt(b.low)); it("F",fmt(b.close),cls);
   e.append(el("span",cls,(ch>=0?"+":"")+pc.toFixed(3).replace(".",",")+"%"));
-  if(UI.ind.bb) e.append(el("span","gx-ind","BB(20,2) BB(20,3)"));
 }
 function tvRetheme(){ /* o painel do gráfico usa cores fixas de terminal escuro */ }
 function tvHint(id){
@@ -257,7 +235,7 @@ function tvPresetMark(id){ const n=UI.view.n[id], t=TV[id]; document.querySelect
 function tvDraw(ch,id){
   if(!$("cv"+id)) return;
   const t=TV[id]||tvMake(id), box=t.host.parentElement;
-  if(!ch||!ch.candles.length){ box.classList.add("loading"); $("ch"+id).textContent=ch&&ch.err? ch.err : "Carregando dados…"; if(t.key!==null){ t.candles.setData([]); Object.values(t.lines).forEach(s=>s.setData([])); t.subs.forEach(sb=>{ sb.a.setData([]); sb.b&&sb.b.setData([]); }); } t.key=null; t.bars=[]; tvOhlc(id,null); CD[id]=null; return; }
+  if(!ch||!ch.candles.length){ box.classList.add("loading"); $("ch"+id).textContent=ch&&ch.err? ch.err : "Carregando dados…"; if(t.key!==null){ t.candles.setData([]); for(const v of t.ind.values()) indDrop(t,v); t.ind.clear(); t.subs=[]; } t.key=null; t.bars=[]; tvOhlc(id,null); CD[id]=null; return; }
   box.classList.remove("loading");
   const c=ch.candles, bars=c.map(k=>({time:tvSec(k[0]), open:k[1], high:k[2], low:k[3], close:k[4]}));
   const key=ch.sym+"|"+ch.tf, lastT=c[c.length-1][0];
@@ -272,27 +250,15 @@ function tvDraw(ch,id){
     for(let j=from;j<bars.length;j++) t.candles.update(bars[j]);
     t.n=Math.max(t.n,bars.length); t.lastT=lastT;
   } else { t.candles.setData(bars); t.n=bars.length; t.lastT=lastT; }
-  // linhas: com "espaços em branco" onde não há valor, para manter o alinhamento com as velas
-  const ln=(arr,on)=>on&&arr? arr.map((v,j)=>v==null? {time:bars[j].time} : {time:bars[j].time, value:v}) : [];
-  const cl=c.map(k=>k[4]);
-  const bb=UI.ind.bb? [bbands(cl,20,2), bbands(cl,20,3)] : null;
-  t.lines.bb2u.setData(ln(bb&&bb[0].up,!!bb)); t.lines.bb2l.setData(ln(bb&&bb[0].lo,!!bb)); t.lines.bb3u.setData(ln(bb&&bb[1].up,!!bb)); t.lines.bb3l.setData(ln(bb&&bb[1].lo,!!bb));
-  const mm=!!UI.ind.mm, ov=UI.ind.ov&&ch.ov? ch.ov : null;
-  t.lines.e20.setData(ln(ch.e20,mm)); t.lines.e200.setData(ln(ch.e200,mm));
-  ["up","lo","mid","res","sup"].forEach(k=>t.lines[k].setData(ln(ov&&ov[k],!!ov)));
-  t.lines.tb.setData(ov? ov.tb.map((v,j)=>v==null? {time:bars[j].time} : (j===0||ov.tb[j-1]==null? {time:bars[j].time, value:v} : {time:bars[j].time, value:v, color:v-ov.tb[j-1]>=0?"#00B0FF":"#FF5252"})) : []);
+  // indicadores configurados neste gráfico (linhas com "espaços em branco" para manter o alinhamento com as velas)
+  const g=GX.find(x=>x.id===id), indMarks=g? indRender(id, g, c, bars) : [];
   // marcações: sinais do indicador MElhor e as entradas dos robôs (COMPRA/VENDA, com o resultado)
   const byT=new Map(), first=bars[0].time;
-  if(ov) ov.sig.forEach((d,j)=>{ if(d) byT.set(bars[j].time+"o", {time:bars[j].time, position:d==="buy"?"belowBar":"aboveBar", shape:d==="buy"?"arrowUp":"arrowDown", color:d==="buy"?"#00C800":"#FF0000", size:0.6}); });
+  indMarks.forEach((m,k)=>byT.set(m.time+"o"+k, m));
   (ch.marks||[]).forEach(m=>{ const tt=tvSec(m.t); if(tt<first) return; const col= m.result==="win"? GXC.up : m.result==="loss"? GXC.down : "#38bdf8";
     byT.set(tt+"r"+m.robot, {time:tt, position:m.dir==="buy"?"belowBar":"aboveBar", shape:m.dir==="buy"?"arrowUp":"arrowDown", color:col, size:1.2, text:(m.dir==="buy"?"COMPRA":"VENDA")+(m.result==="win"?" ✓":m.result==="loss"?" ✗":"")}); });
   t.candles.setMarkers([...byT.values()].sort((a,b)=>a.time-b.time));
   t.priceLines.forEach(p=>t.candles.removePriceLine(p)); t.priceLines=(ch.ops||[]).map(o=>t.candles.createPriceLine({price:o.entry, color:o.dir==="buy"?GXC.up:GXC.down, lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(o.dir==="buy"?"▲ COMPRA":"▼ VENDA")+" · R"+(o.robot+1)}));
-  // painéis de baixo
-  t.subs.forEach(sb=>{
-    if(sb.k==="st"){ const S=stoch(c,5,3,3); sb.a.setData(ln(S.K,true)); sb.b.setData(ln(S.D,true)); const k=S.K[S.K.length-1], d=S.D[S.D.length-1]; sb.lab.textContent="Estocástico(5,3,3) "+(k!=null?k.toFixed(2):"—")+"  "+(d!=null?d.toFixed(2):"—"); }
-    else { const R=rsi(cl,14); sb.a.setData(ln(R,true)); const v=R[R.length-1]; sb.lab.textContent="RSI(14) "+(v!=null?v.toFixed(2):"—"); }
-    const r=t.chart.timeScale().getVisibleLogicalRange(); if(r) sb.chart.timeScale().setVisibleLogicalRange(r); });
   tvHint(id); tvOhlc(id, bars[bars.length-1]);
   CD[id]= ch.nextIn!=null? {end:Date.now()+ch.nextIn*1000} : null;
 }

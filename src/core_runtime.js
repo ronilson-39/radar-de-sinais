@@ -389,5 +389,5 @@ function createEngine(o){
     get cfg(){ return cfg; }
   };
 }
-G.RadarCore = {MT, createEngine, normalizeCfg, DEFAULTS, STRAT_NAME, STRAT_DESC, TF, ALL_PAIRS, ASSETS, classOf, DEFAULT_PAY, OV_DEF, breakEven};
+G.RadarCore = {ovCalc, ema, MT, createEngine, normalizeCfg, DEFAULTS, STRAT_NAME, STRAT_DESC, TF, ALL_PAIRS, ASSETS, classOf, DEFAULT_PAY, OV_DEF, breakEven};
 })(typeof globalThis!=="undefined"? globalThis : this);

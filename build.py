@@ -14,7 +14,7 @@ open('server/core.js', 'w').write(core)
 head = open('src/head.html').read(); ui = open('src/ui.js').read()
 assert ui.rstrip().endswith('boot();\n})();')
 # o módulo do gráfico TradingView entra dentro do mesmo bloco da interface, antes do boot()
-ui = ui.rstrip()[:-len('boot();\n})();')] + open('src/tv_chart.js').read() + '\nboot();\n})();\n'
+ui = ui.rstrip()[:-len('boot();\n})();')] + open('src/tv_chart.js').read() + open('src/ind.js').read() + '\nboot();\n})();\n'
 safe = lambda s: s.replace('</script', '<\\/script')
 scripts = "\n<script>\n" + safe(core) + "\n</script>\n<script>\n" + safe(ui) + "\n</script>\n"
 LWC_CDN = '\n<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>'

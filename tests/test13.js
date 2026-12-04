@@ -18,8 +18,6 @@ const URL0=process.env.URL0||'http://localhost:3998/';
  await last.locator('.gx-tf [data-tf="15m"]').click(); await pg.waitForTimeout(2500);
  console.log('picked', await info());
  await pg.screenshot({path:'gx-desk.png'});
- await pg.locator('#indST').uncheck(); await pg.waitForTimeout(500); console.log('st off', await info());
- await pg.locator('#indST').check(); await pg.waitForTimeout(500);
  await last.locator('.gx-rm').click(); await pg.waitForTimeout(800); console.log('removed', (await info()).length);
  await pg.reload(); await pg.waitForTimeout(4500); console.log('reload', await info());
  console.log('side', await pg.evaluate(()=>[document.getElementById('gxRate').textContent, document.getElementById('gxWin').textContent, document.getElementById('gxOps').textContent, document.querySelectorAll('#gxOpsList li').length, document.querySelectorAll('.gx-run').length]));

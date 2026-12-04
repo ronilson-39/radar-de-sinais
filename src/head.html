@@ -250,7 +250,6 @@ body.has-maxi{overflow:hidden}
 .gx .tv-ohlc .gx-ind{color:#b9a35a}
 .gx .tv-cd{left:auto;right:96px;bottom:auto;top:46%;padding:6px 10px;border-radius:9px;border:1px solid #1f7a55;background:#0f2a20;color:#7ff0bf;font:600 17px/1 var(--f-num);box-shadow:0 0 18px -6px #20d38b88;opacity:1}
 .gx .tv-cd.soon{border-color:#8a6b1f;background:#2a2210;color:#ffd36b;box-shadow:0 0 18px -6px #f5c45188}
-.gx-pane{position:relative;min-width:0;width:100%;height:96px;margin-top:4px;border-radius:10px;overflow:hidden;background:var(--gx-bg);border-top:1px solid var(--gx-line)}
 .gx-plab{position:absolute;left:10px;top:6px;z-index:3;font:600 11px var(--f-num);color:var(--gx-mute);background:#0c1016cc;border:1px solid var(--gx-line);border-radius:6px;padding:2px 7px;pointer-events:none}
 .gx-hint{color:var(--gx-mute)}
 .gx-menu{position:absolute;left:12px;top:58px;z-index:20;width:min(320px,calc(100% - 24px));max-height:360px;display:flex;flex-direction:column;gap:8px;background:#0f141b;border:1px solid var(--gx-line);border-radius:14px;padding:12px;box-shadow:0 20px 50px -10px #000d;animation:gxIn .18s ease both}
@@ -302,6 +301,43 @@ body.has-maxi{overflow:hidden}
 .gx-chart.maxi .gx-box{flex:1;height:auto;min-height:260px}
 @media (max-width:640px){.gx-pt b{font-size:15px;white-space:nowrap}.gx-head{flex-wrap:wrap}.gx-pair{flex:1;min-width:0}.gx-tools{order:2}.gx .zbar{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.gx .zbar::-webkit-scrollbar{display:none}.gx .zbar .zl,.gx .zbar button[title]:not([data-z]){display:none}.gx .tv-ohlc{font-size:10px;max-width:calc(100% - 96px)}.gx .tv-ohlc .gx-ind{display:none}.gx-tf{margin-left:0;order:3;width:100%;justify-content:space-between}.gx-tf button{flex:1;min-width:0}.gx-tools{margin-left:auto}.gx .zbar{margin-left:0}.gx-box{height:clamp(300px,52vh,480px)}.gx .tv-cd{right:92px;font-size:15px}.gx-perf-row{grid-template-columns:72px repeat(3,minmax(0,1fr))}.gx-ring,.gx-ring svg{width:72px;height:72px}}
 @media (prefers-reduced-motion:reduce){.gx-chart,.gx-menu{animation:none}}
+.gx-panes{display:grid;gap:4px;margin-top:4px}
+.gx-pane{position:relative;min-width:0;width:100%;height:96px;border-radius:10px;overflow:hidden;background:var(--gx-bg);border-top:1px solid var(--gx-line)}
+.gx-ptools{position:absolute;right:92px;top:5px;z-index:4;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.gx-pane:hover .gx-ptools,.gx-pane:focus-within .gx-ptools{opacity:1}
+@media (hover:none){.gx-ptools{opacity:1}}
+.gx-ptools button{width:24px;height:22px;border-radius:6px;border:1px solid var(--gx-line);background:#0c1016e6;color:var(--gx-fg);font-size:11px;line-height:1}
+.gx-ilist{position:absolute;left:10px;top:36px;z-index:3;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 110px)}
+.gx-ichip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--gx-line);background:#0c1016cc;color:var(--gx-mute);font:600 10.5px var(--f-num);cursor:pointer;transition:border-color .15s,color .15s}
+.gx-ichip:hover{border-color:var(--gx-mute);color:var(--gx-fg)}
+.gx-ichip i{width:8px;height:8px;border-radius:2px}
+.gx-ichip.off{opacity:.45;text-decoration:line-through}
+.gx-fx{font-style:italic;font-weight:800;font-family:Georgia,serif;color:#7ff0bf}
+.modal-bg.ind-modal{z-index:80;backdrop-filter:none;background:#0005}
+.modal.ind-box{width:min(560px,100%)}
+@media (min-width:1000px){.modal-bg.ind-modal{place-items:center end;padding-right:24px}.modal.ind-box{width:min(460px,100%)}}
+.ind-body{display:flex;flex-direction:column;gap:12px}
+.ind-add{display:flex;gap:8px}
+.ind-add select{flex:1;min-width:0}
+.ind-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ind-item{border:1px solid var(--line);border-radius:12px;background:var(--card-2);overflow:hidden;transition:border-color .15s}
+.ind-item.open{border-color:var(--muted)}
+.ind-item.off .ind-nm,.ind-item.off .ind-sw{opacity:.5}
+.ind-row{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.ind-sw{display:flex;gap:3px}
+.ind-sw i{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px #0003}
+.ind-nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.ind-nm b{font:700 13px var(--f-num)}
+.ind-nm small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ind-b{width:32px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.ind-b:disabled{opacity:.35}
+.ind-rm:hover{border-color:var(--sell)}
+.ind-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:4px 12px 12px;animation:gxIn .18s ease both}
+.ind-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.ind-f input[type=number]{height:34px}
+.ind-c input{height:34px;width:100%;padding:2px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.ind-chk{grid-column:1/-1}
+@media (max-width:640px){.gx-ilist{top:46px;max-width:calc(100% - 100px)}.ind-row{flex-wrap:wrap}.ind-nm{flex-basis:calc(100% - 40px)}}
 .ctools button{border:1px solid var(--line);background:var(--card);border-radius:9px;min-width:34px;height:32px;padding:0 9px;font-weight:800;font-size:14px}
 .ctools button:hover{border-color:var(--muted)}
 canvas{display:block;width:100%;height:100%}
@@ -473,18 +509,14 @@ select,input[type=number],input[type=text],input[type=password]{font:inherit;col
       <div class="card panel">
         <div class="legend">
           <span class="zl">Indicadores</span>
-          <label class="check-line"><input type="checkbox" id="indBB"> Bandas de Bollinger</label>
-          <label class="check-line"><input type="checkbox" id="indST"> Estocástico</label>
-          <label class="check-line"><input type="checkbox" id="indRSI"> RSI</label>
-          <label class="check-line"><input type="checkbox" id="indMM"> MM20 / MM200</label>
-          <label class="check-line"><input type="checkbox" id="indOV"> Indicador MElhor</label>
+          <span>Toque em <b>ƒx</b> no topo de cada gráfico para adicionar, remover, ocultar e configurar indicadores (períodos, níveis e cores). Toque no nome de um indicador no gráfico para configurá-lo.</span>
         </div>
-        <div class="legend">
-          <span id="legBB"><i style="background:#E5C24A"></i>BB(20,2) <i style="background:#4C7BF0;margin-left:8px"></i>BB(20,3)</span>
-          <span id="legMM"><i style="background:var(--warn)"></i>MM20 <i style="background:var(--muted);margin-left:8px"></i>MM200</span>
+        <div class="legend" hidden>
+          <input type="checkbox" id="indBB" hidden><input type="checkbox" id="indST" hidden><input type="checkbox" id="indRSI" hidden><input type="checkbox" id="indMM" hidden><input type="checkbox" id="indOV" hidden>
+          <span id="legBB"></span><span id="legMM"><i style="background:var(--warn)"></i>MM20 <i style="background:var(--muted);margin-left:8px"></i>MM200</span>
           <span id="legOV"><i style="background:#FF3B30"></i>Resistência Macro <i style="background:#00E676;margin-left:8px"></i>Suporte Macro <i style="background:#787B86;margin-left:8px"></i>Equilíbrio 50% <i style="background:#00B0FF;margin-left:8px"></i>Guia de tendência <i style="background:#FF8A80;margin-left:8px"></i>Canal</span>
-          <span class="tv-credit">Gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts</a></span>
         </div>
+        <div class="legend"><span><i style="background:#38bdf8"></i>Entrada do robô (✓ WIN · ✗ LOSS)</span><span class="tv-credit">Gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts</a></span></div>
         <div class="hint">Zoom: roda do mouse, pinça no celular ou os botões − e +. Rolagem: arraste o gráfico para os lados ou use ◀ e ▶. Dois cliques voltam para a vela atual. Arraste a escala de preço para esticar o gráfico.</div>
       </div>
       <div class="card panel">
