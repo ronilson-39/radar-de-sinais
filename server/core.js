@@ -486,10 +486,15 @@ let mode=null, notice=null;
 const DATA = {};
 let RB = [], HIST = [], LOG = [], logId = 0, onEvent = ()=>{}, onChange = ()=>{};
 const activePairs = R => R.rc.pairs.filter(s=>payOf(s,R.rc)>=R.rc.minPayout);
-const tfPairs = tf => Array.from(new Set(cfg.robots.filter(r=>r.tf===tf).flatMap(r=>r.pairs)));
+// Gráficos extras abertos na tela de Gráfico (qualquer par de forex, com tempo gráfico próprio): "par|tf" -> último pedido
+const EXTRA = new Map(), EXTRA_TTL = 180e3, EXTRA_MAX = 12, LOADING = new Set();
+const extraOf = tf => [...EXTRA.keys()].map(k=>k.split("|")).filter(x=>x[1]===tf).map(x=>x[0]);
+const robotPairs = tf => cfg.robots.filter(r=>r.tf===tf).flatMap(r=>r.pairs);
+const tfPairs = tf => Array.from(new Set(robotPairs(tf).concat(extraOf(tf))));
 const allPairs = () => Array.from(new Set(cfg.robots.flatMap(r=>r.pairs)));
 const RESULT_MS = 8000; // tempo em que o WIN/LOSS fica na tela antes de o robô voltar a analisar
-const neededTfs = () => Array.from(new Set(cfg.robots.map(r=>r.tf)));
+const neededTfs = () => Array.from(new Set(cfg.robots.map(r=>r.tf).concat([...EXTRA.keys()].map(k=>k.split("|")[1]))));
+const feedPairs = () => Array.from(new Set(allPairs().concat([...EXTRA.keys()].map(k=>k.split("|")[0]))));
 const fastDemo = () => mode==="demo" && (DEMO_FORCED || cfg.demoSpeed==="fast");
 const speed = tf => fastDemo()? TF[tf]/DEMO_MS : 1;
 function mNow(tf){ const D=DATA[tf]; if(!fastDemo()||!D) return Date.now(); return D.base + (Date.now()-D.real)*speed(tf); }
@@ -514,7 +519,10 @@ function stepForming(d, frac){
 }
 async function loadTf(tf){
   const D={syms:{}, next:0, tries:0, busy:false}; DATA[tf]=D;
-  const syms=tfPairs(tf);
+  await loadSyms(tf, D, tfPairs(tf));
+}
+async function loadSyms(tf, D, syms){
+  if(!syms.length) return;
   if(mode==="iq"){
     const now=Date.now();
     for(const s of syms){ try{ const v=await iqCandles(s,tf,500); D.syms[s]={candles:v.filter(k=>k.t+TF[tf]<=now), forming:v.find(k=>k.t+TF[tf]>now)||null}; }catch(e){ D.syms[s]={candles:[], forming:null, err:e.message}; } }
@@ -526,14 +534,34 @@ async function loadTf(tf){
     return;
   }
   if(mode==="demo"){
-    const now=Date.now(); D.base=Math.floor(now/TF[tf])*TF[tf]; D.real=now;
-    for(const s of syms){ const d={candles:[], sim:makeSim(s,tf)}; for(let i=800;i>=1;i--) d.candles.push(d.sim.next(D.base-i*TF[tf])); newForming(d,D.base); D.syms[s]=d; }
+    if(D.base==null){ const now=Date.now(); D.base=Math.floor(now/TF[tf])*TF[tf]; D.real=now; }
+    const cur=Math.floor(mNow(tf)/TF[tf])*TF[tf];
+    for(const s of syms){ const d={candles:[], sim:makeSim(s,tf)}; for(let i=800;i>=1;i--) d.candles.push(d.sim.next(cur-i*TF[tf])); newForming(d,cur); D.syms[s]=d; }
   } else {
     const res=await liveSeries(syms,tf,800), now=Date.now();
     for(const s of syms){ const v=res[s]; if(!v||v.err){ D.syms[s]={candles:[],err:(v&&v.err)||"Sem dados"}; continue; }
       D.syms[s]={candles:v.filter(k=>k.t+TF[tf]<=now), forming:v.find(k=>k.t+TF[tf]>now)||null}; }
-    D.next=(Math.floor(now/TF[tf])+1)*TF[tf]+4000;
+    if(!D.next) D.next=(Math.floor(now/TF[tf])+1)*TF[tf]+4000;
   }
+}
+// Carrega sob demanda o par de um gráfico extra
+async function ensureSym(sym, tf){
+  const k=sym+"|"+tf; if(LOADING.has(k) || !mode) return; LOADING.add(k);
+  try{ let D=DATA[tf]; if(!D){ D={syms:{}, next:0, tries:0, busy:false}; DATA[tf]=D; }
+    if(!D.syms[sym]){ await loadSyms(tf, D, [sym]); onChange(); } }
+  catch(e){ const D=DATA[tf]; if(D) D.syms[sym]={candles:[], err:e.message||"Sem dados"}; }
+  finally{ LOADING.delete(k); }
+}
+function okExtra(sym, tf){
+  if(!TF[tf] || typeof sym!=="string" || !/^[A-Z0-9/:._-]{3,16}$/.test(sym)) return false;
+  if(mode==="iq") return !!(IQCAT && IQCAT.some(a=>a[0]===sym && (a[1]==="forex"||a[1]==="otc")));
+  return classOf(sym)==="forex" && sym.includes("/");
+}
+function pruneExtra(){
+  const now=Date.now();
+  for(const [k,t] of EXTRA){ if(now-t<=EXTRA_TTL) continue; EXTRA.delete(k); const [sym,tf]=k.split("|"); const D=DATA[tf];
+    if(D && !robotPairs(tf).includes(sym)) delete D.syms[sym];
+    if(D && !Object.keys(D.syms).length && !cfg.robots.some(r=>r.tf===tf)) delete DATA[tf]; }
 }
 function stepDemo(tf){
   const D=DATA[tf]; if(!D) return; const mt=mNow(tf); let closed=false;
@@ -630,7 +658,7 @@ let mtBusy=false, mtNext=0, mtErrAt=0;
 async function pollMT(){
   if(mtBusy || Date.now()<mtNext) return; mtBusy=true; mtNext=Date.now()+2000;
   try{
-    const syms=allPairs(), closed=new Set();
+    const syms=feedPairs(), closed=new Set();
     const res=await Promise.all(syms.map(s=>mtQuote(s).then(p=>[s,p],e=>[s,null,e])));
     const now=Date.now();
     for(const [s,p,e] of res){
@@ -681,6 +709,7 @@ async function pollIQ(){
   }finally{ iqBusy=false; }
 }
 function tick(){
+  pruneExtra();
   if(mode==="mt") pollMT();
   if(mode==="iq") pollIQ();
   for(const tf of neededTfs()){ if(!DATA[tf]) continue; if(mode==="demo") stepDemo(tf); else if(mode==="live" && Date.now()>=DATA[tf].next) fetchLive(tf); }
@@ -753,16 +782,24 @@ function robotView(R){
 }
 const CHART_N = 300;
 function chartFor(R, want){
-  const tf=R.rc.tf, D=DATA[tf], pairs=R.rc.pairs;
-  const sym = want && pairs.includes(want) ? want : ((R.op&&R.op.sym)||(R.pend&&R.pend.sym)||activePairs(R)[0]||pairs[0]);
-  const d=D&&D.syms[sym]; if(!d) return {sym, tf, robot:R.i, candles:[], ops:[], err:null};
+  const pairs=R.rc.pairs, sym = want && pairs.includes(want) ? want : ((R.op&&R.op.sym)||(R.pend&&R.pend.sym)||activePairs(R)[0]||pairs[0]);
+  return Object.assign(chartAt(sym, R.rc.tf), {robot:R.i, pairs});
+}
+// Gráfico de qualquer par/tempo gráfico: velas, médias, Overlay, operações e sinais dos robôs nesse par
+function chartAt(sym, tf){
+  const D=DATA[tf], d=D&&D.syms[sym];
+  const rb=RB.filter(x=>x.rc.tf===tf && x.rc.pairs.includes(sym));
+  const status=rb.map(x=>{ const st=stateOf(x); return {robot:x.i, running:x.running, state:st, dir:(st==="op"&&x.op.dir)||(st==="pend"&&x.pend.dir)||null, here:(x.op&&x.op.sym===sym)||(x.pend&&x.pend.sym===sym)}; });
+  const marks=HIST.filter(h=>h.sym===sym&&h.tf===tf).slice(0,60).map(h=>({t:h.t, dir:h.dir, result:h.result, gale:h.gale, robot:h.robot}));
+  const pay=rb.length? payOf(sym, rb[0].rc) : payOf(sym, null);
+  if(!d) return {sym, tf, candles:[], ops:[], err:null, loading:true, status, marks, pay};
   const allc=d.forming? d.candles.concat([d.forming]) : d.candles, c=allc.slice(-CHART_N), off=allc.length-c.length;
-  const A=R.ana[sym], P=A&&A.P;
-  const ovp=R.rc.strategy==="overlay"? R.rc.ov : OV_DEF;
+  const ovR=rb.find(x=>x.rc.strategy==="overlay"), ovp=ovR? ovR.rc.ov : OV_DEF;
   let ov=null; if(allc.length>ovp.sr+2){ const O=ovCalc(allc,ovp), cut=a=>a.slice(off); ov={res:cut(O.res), sup:cut(O.sup), mid:cut(O.mid), tb:cut(O.tb), up:cut(O.up), lo:cut(O.lo), sig:cut(O.sig), p:ovp}; if(d.forming) ov.sig[ov.sig.length-1]=null; }
   let e20=null, e200=null; if(c.length){ const cl=allc.map(k=>k.c); e20=ema(cl,20).slice(off); e200=ema(cl,200).slice(off); }
-  return {sym, tf, robot:R.i, pairs, err:d.err||null, candles:c.map(k=>[k.t,k.o,k.h,k.l,k.c]), forming:!!d.forming, e20, e200, ov,
-    ops:RB.filter(x=>x.op&&x.op.sym===sym&&x.rc.tf===tf).map(x=>({dir:x.op.dir, entry:x.op.entry, entryT:x.op.entryT}))};
+  const nb=(Math.floor(mNow(tf)/TF[tf])+1)*TF[tf];
+  return {sym, tf, err:d.err||null, candles:c.map(k=>[k.t,k.o,k.h,k.l,k.c]), forming:!!d.forming, e20, e200, ov, status, marks, pay, nextIn:realLeft(tf,nb), cls:classOf(sym),
+    ops:RB.filter(x=>x.op&&x.op.sym===sym&&x.rc.tf===tf).map(x=>({dir:x.op.dir, entry:x.op.entry, entryT:x.op.entryT, robot:x.i}))};
 }
 function snapshot(sel){
   sel=sel||{};
@@ -783,12 +820,21 @@ function snapshot(sel){
     });
     return {sym:s, cls:classOf(s), price:px, priceTxt:fmt(px), pays:RB.map(R=>R.rc.pairs.includes(s)? payOf(s,R.rc) : null), st};
   });
-  const cs=(sel.c||[]); const charts=RB.map((R,i)=>chartFor(R, cs[i]&&cs[i].sym));
+  let charts;
+  if(Array.isArray(sel.x)){
+    // gráficos escolhidos na tela (no máximo 6 por pedido)
+    const now=Date.now();
+    charts=sel.x.slice(0,6).map(q=>{ const sym=q&&q.sym, tf=q&&q.tf;
+      if(!okExtra(sym,tf)) return {sym:sym||"", tf:tf||"", candles:[], ops:[], err:"Par indisponível: escolha um par de forex", status:[], marks:[]};
+      const k=sym+"|"+tf; if(EXTRA.has(k)||EXTRA.size<EXTRA_MAX){ EXTRA.set(k,now); if(!(DATA[tf]&&DATA[tf].syms[sym])) ensureSym(sym,tf); }
+      return chartAt(sym,tf); });
+  } else { const cs=(sel.c||[]); charts=RB.map((R,i)=>chartFor(R, cs[i]&&cs[i].sym)); }
+  const fx = mode==="iq"? (IQCAT||[]).filter(a=>a[1]==="forex"||a[1]==="otc").map(a=>a[0]) : ASSETS.forex.list.slice();
   const done=HIST.filter(h=>h.result);
   const stats={win:done.filter(h=>h.result==="win").length, winDirect:done.filter(h=>h.result==="win"&&!h.gale).length, winGale:done.filter(h=>h.result==="win"&&h.gale).length,
     gale:HIST.filter(h=>h.gale>0).length, loss:done.filter(h=>h.result==="loss").length, draw:done.filter(h=>h.result==="draw").length, total:done.length, open:HIST.length-done.length};
   const pub=JSON.parse(JSON.stringify(cfg)); pub.hasKey=!!cfg.apiKey; delete pub.apiKey;
-  return {mode, notice, iqCat: mode==="iq"? IQCAT : null, cfg:pub, robots:RB.map(robotView), watch, charts, sel:{sym,tf}, tfPairs:tp, hist:HIST.slice(0,100), log:LOG.slice(0,150), stats, now:Date.now()};
+  return {mode, notice, iqCat: mode==="iq"? IQCAT : null, cfg:pub, robots:RB.map(robotView), watch, charts, forex:fx, sel:{sym,tf}, tfPairs:tp, hist:HIST.slice(0,100), log:LOG.slice(0,150), stats, now:Date.now()};
 }
 
 /* ============ API pública ============ */

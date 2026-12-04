@@ -199,6 +199,109 @@ details.ck[open] summary::after{content:"▴"}
 .panel.maxi{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;display:flex;flex-direction:column;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .panel.maxi .chart-box{flex:1;height:auto;min-height:260px}
 body.has-maxi{overflow:hidden}
+/* ----- Tela de Gráfico (painel escuro de trading) ----- */
+.gx{--gx-bg:#0c1016;--gx-card:#0f141b;--gx-line:#1d2530;--gx-fg:#e7eaee;--gx-mute:#8a94a3;--gx-acc:#20d38b;--gx-up:#22c98a;--gx-dn:#f0454f}
+.gx-ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gx-add{border:1px solid var(--gx-acc);background:#0f2a20;color:#7ff0bf;border-radius:10px;height:38px;padding:0 14px;font-weight:800;box-shadow:0 0 0 0 #20d38b55;transition:box-shadow .2s,background .2s,opacity .2s}
+.gx-add:hover{box-shadow:0 0 0 4px #20d38b22;background:#123526}
+.gx-add:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.gx-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;margin-bottom:16px}
+@media (max-width:1180px){.gx-grid{grid-template-columns:minmax(0,1fr)}}
+.gx-charts{display:grid;gap:16px;min-width:0}
+.gx-card{background:var(--gx-card);border:1px solid var(--gx-line);border-radius:16px;color:var(--gx-fg);padding:14px;box-shadow:0 10px 30px -18px #000c}
+.gx-chart{min-width:0;position:relative;padding:12px 12px 8px;animation:gxIn .35s ease both}
+@keyframes gxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.gx-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gx-pair{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;color:var(--gx-fg);border-radius:12px;padding:4px 8px 4px 4px;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.gx-pair:hover{background:#151c25;border-color:var(--gx-line)}
+.gx-flags{position:relative;display:inline-flex;width:40px;height:30px;flex:0 0 auto}
+.gx-flag{position:absolute;width:24px;height:24px;border-radius:50%;background:#1a222c;display:grid;place-items:center;font-size:16px;line-height:1;overflow:hidden;font-weight:800;font-size:9px}
+.gx-flag{font-size:17px}
+.gx-flag:first-child{left:0;top:0;z-index:1;box-shadow:0 0 0 2px var(--gx-card)}
+.gx-flag:last-child{left:15px;top:7px}
+.gx-pt{display:flex;flex-direction:column;line-height:1.15}
+.gx-pt b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.gx-pt small{color:var(--gx-mute);font-size:11.5px}
+.gx-chev{color:var(--gx-mute);font-size:12px;margin-left:2px}
+.gx-tf{display:flex;gap:2px;background:#0b0f15;border:1px solid var(--gx-line);border-radius:12px;padding:3px;margin-left:auto}
+.gx-tf button{border:1px solid transparent;background:transparent;color:var(--gx-mute);border-radius:9px;height:30px;min-width:42px;padding:0 9px;font:700 12.5px var(--f-num);transition:all .15s}
+.gx-tf button:hover{color:var(--gx-fg)}
+.gx-tf button.on{background:#0f2a20;color:#7ff0bf;border-color:#1f7a55;box-shadow:inset 0 0 0 1px #20d38b33}
+.gx-tools{display:flex;gap:6px}
+.gx-ic{width:34px;height:34px;border-radius:10px;border:1px solid var(--gx-line);background:#0b0f15;color:var(--gx-fg);font-size:15px;display:grid;place-items:center;transition:border-color .15s,color .15s}
+.gx-ic:hover{border-color:var(--gx-mute)}
+.gx-rm:hover{color:var(--gx-dn);border-color:#6b2a30}
+.gx-ic:disabled{opacity:.35;cursor:not-allowed}
+.gx-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 8px}
+.gx-status{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:8px;border:1px solid var(--gx-line);background:#121821;color:var(--gx-mute);font:700 11px var(--f-num);text-transform:uppercase;letter-spacing:.06em}
+.gx-status.buy{color:var(--gx-up);border-color:#1f6b4c;background:#0f2a20}
+.gx-status.sell{color:var(--gx-dn);border-color:#6b2a30;background:#2a1215}
+.gx-status.wait{color:#f5c451;border-color:#6b5520;background:#2a2210}
+.gx-status.err{color:#ff9aa0;text-transform:none;letter-spacing:0}
+.gx .zbar{margin:0 0 0 auto}
+.gx .zbar button{background:#0b0f15;border-color:var(--gx-line);color:var(--gx-fg)}
+.gx .zbar button.on{background:#0f2a20;color:#7ff0bf;border-color:#1f7a55}
+.gx .zbar .zl{color:var(--gx-mute)}
+.gx-box{background:var(--gx-bg);border-radius:12px;height:clamp(300px,46vh,560px)}
+.gx-box.loading::before{background:linear-gradient(90deg,#0f141b 25%,#18202a 50%,#0f141b 75%);background-size:200% 100%}
+.gx-wm{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(26px,5vw,54px)/1 system-ui,sans-serif;letter-spacing:.04em;color:#ffffff07;pointer-events:none;z-index:2;user-select:none;padding-right:84px}
+.gx .tv-ohlc{top:8px;left:10px;background:#0c1016cc;border:1px solid var(--gx-line);border-radius:7px;padding:3px 8px;color:var(--gx-mute)}
+.gx .tv-ohlc b{color:var(--gx-fg)} .gx .tv-ohlc .up{color:var(--gx-up)} .gx .tv-ohlc .dn{color:var(--gx-dn)}
+.gx .tv-ohlc .gx-ind{color:#b9a35a}
+.gx .tv-cd{left:auto;right:96px;bottom:auto;top:46%;padding:6px 10px;border-radius:9px;border:1px solid #1f7a55;background:#0f2a20;color:#7ff0bf;font:600 17px/1 var(--f-num);box-shadow:0 0 18px -6px #20d38b88;opacity:1}
+.gx .tv-cd.soon{border-color:#8a6b1f;background:#2a2210;color:#ffd36b;box-shadow:0 0 18px -6px #f5c45188}
+.gx-pane{position:relative;min-width:0;width:100%;height:96px;margin-top:4px;border-radius:10px;overflow:hidden;background:var(--gx-bg);border-top:1px solid var(--gx-line)}
+.gx-plab{position:absolute;left:10px;top:6px;z-index:3;font:600 11px var(--f-num);color:var(--gx-mute);background:#0c1016cc;border:1px solid var(--gx-line);border-radius:6px;padding:2px 7px;pointer-events:none}
+.gx-hint{color:var(--gx-mute)}
+.gx-menu{position:absolute;left:12px;top:58px;z-index:20;width:min(320px,calc(100% - 24px));max-height:360px;display:flex;flex-direction:column;gap:8px;background:#0f141b;border:1px solid var(--gx-line);border-radius:14px;padding:12px;box-shadow:0 20px 50px -10px #000d;animation:gxIn .18s ease both}
+.gx-q{background:#0b0f15;border:1px solid var(--gx-line);border-radius:9px;color:var(--gx-fg);height:36px;padding:0 10px;font:inherit}
+.gx-list{list-style:none;margin:0;padding:0;overflow:auto;display:grid;gap:2px}
+.gx-list li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:9px;cursor:pointer;color:var(--gx-fg)}
+.gx-list li:hover,.gx-list li:focus{background:#151c25;outline:none}
+.gx-list li.on{background:#0f2a20}
+.gx-list li .gx-flags{transform:scale(.85);transform-origin:left center;width:36px}
+.gx-list li b{flex:1;font:700 13px var(--f-num)}
+.gx-pay{font:700 12px var(--f-num);color:#7ff0bf}
+.gx-pay.closed{color:var(--gx-mute)}
+.gx-list .empty{color:var(--gx-mute);cursor:default}
+.gx-cap{font:800 11px var(--f-num);letter-spacing:.08em;text-transform:uppercase;color:var(--gx-mute);margin-bottom:10px}
+.gx-cap-row{display:flex;justify-content:space-between;align-items:center}
+.gx-cap-row a{color:#7ff0bf;text-transform:none;letter-spacing:0;font-size:12.5px;text-decoration:none}
+.gx-side{display:grid;gap:16px;position:sticky;top:16px}
+@media (max-width:1180px){.gx-side{position:static;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+.gx-perf-row{display:grid;grid-template-columns:84px repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.gx-ring{position:relative;width:80px;height:80px}
+.gx-ring svg{width:80px;height:80px;transform:rotate(-90deg)}
+.gx-ring circle{fill:none;stroke-width:8}
+.gx-ring .trk{stroke:#3a1e22}
+.gx-ring .val{stroke:var(--gx-acc);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.gx-ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 17px var(--f-num)}
+.gx-kpi{background:#0b0f15;border:1px solid var(--gx-line);border-radius:12px;padding:10px 6px;text-align:center}
+.gx-kpi span{display:block;font:800 10px var(--f-num);letter-spacing:.08em;text-transform:uppercase;color:var(--gx-mute)}
+.gx-kpi b{display:block;font:800 20px var(--f-num);margin-top:4px}
+.gx-kpi .up,.gx-res.up{color:var(--gx-up)} .gx-kpi .dn,.gx-res.dn{color:var(--gx-dn)}
+.gx-bot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--gx-line)}
+.gx-bot:last-of-type{border-bottom:0}
+.gx-bot-n{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;min-width:0}
+.gx-bot-n .rb{grid-row:span 2}
+.gx-bot-n b{font-size:13.5px}
+.gx-bot-n small{color:var(--gx-mute);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-run{border:0;border-radius:10px;height:34px;padding:0 14px;font-weight:800;color:#06281b;background:linear-gradient(135deg,#20d38b,#5fe8b3);transition:filter .15s,transform .1s}
+.gx-run:hover{filter:brightness(1.08)} .gx-run:active{transform:scale(.97)}
+.gx-run.on{color:#fff;background:linear-gradient(135deg,#d63a43,#f0545d)}
+.gx-note{color:var(--gx-mute);font-size:11.5px;margin-top:8px}
+.gx-ops{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gx-ops li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:#0b0f15;border:1px solid var(--gx-line);border-radius:12px;padding:9px 10px}
+.gx-ops li.empty{display:block;color:var(--gx-mute);font-size:12.5px}
+.gx-ops b{display:block;font-size:13px}
+.gx-ops small{color:var(--gx-mute);font:500 11px var(--f-num)}
+.gx-oi{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:12px}
+.gx-oi.buy{background:#0f2a20;color:var(--gx-up)} .gx-oi.sell{background:#2a1215;color:var(--gx-dn)}
+.gx-res{font:800 12.5px var(--f-num);color:var(--gx-mute)} .gx-res.run{color:#38bdf8}
+.gx-chart.maxi{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;display:flex;flex-direction:column;overflow:auto;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.gx-chart.maxi .gx-box{flex:1;height:auto;min-height:260px}
+@media (max-width:640px){.gx-pt b{font-size:15px;white-space:nowrap}.gx-head{flex-wrap:wrap}.gx-pair{flex:1;min-width:0}.gx-tools{order:2}.gx .zbar{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.gx .zbar::-webkit-scrollbar{display:none}.gx .zbar .zl,.gx .zbar button[title]:not([data-z]){display:none}.gx .tv-ohlc{font-size:10px;max-width:calc(100% - 96px)}.gx .tv-ohlc .gx-ind{display:none}.gx-tf{margin-left:0;order:3;width:100%;justify-content:space-between}.gx-tf button{flex:1;min-width:0}.gx-tools{margin-left:auto}.gx .zbar{margin-left:0}.gx-box{height:clamp(300px,52vh,480px)}.gx .tv-cd{right:92px;font-size:15px}.gx-perf-row{grid-template-columns:72px repeat(3,minmax(0,1fr))}.gx-ring,.gx-ring svg{width:72px;height:72px}}
+@media (prefers-reduced-motion:reduce){.gx-chart,.gx-menu{animation:none}}
 .ctools button{border:1px solid var(--line);background:var(--card);border-radius:9px;min-width:34px;height:32px;padding:0 9px;font-weight:800;font-size:14px}
 .ctools button:hover{border-color:var(--muted)}
 canvas{display:block;width:100%;height:100%}
@@ -341,32 +444,48 @@ select,input[type=number],input[type=text],input[type=password]{font:inherit;col
     </section>
 
     <!-- GRÁFICO -->
-    <section id="p-grafico" class="page" aria-labelledby="h-grafico" hidden>
-      <div class="ph"><h1 id="h-grafico">Gráfico</h1><div class="sub">Gráfico 1 mostra o Robô 1 e o Gráfico 2 mostra o Robô 2, cada um no seu tempo gráfico</div></div>
-      <div class="card panel" id="cp0">
-        <div class="p-head"><h2 id="ct0">Gráfico 1</h2><div class="ctools" role="group" aria-label="Zoom e rolagem"><button type="button" data-z="out" title="Afastar (menos zoom)">−</button><button type="button" data-z="in" title="Aproximar (mais zoom)">+</button><button type="button" data-z="left" title="Voltar no tempo">◀</button><button type="button" data-z="right" title="Avançar no tempo">▶</button><button type="button" data-z="now" title="Voltar para a vela atual">Agora</button></div></div>
-        <div class="chips" id="pc0"></div>
-        <div class="zbar" id="zb0" role="group" aria-label="Visualização do Gráfico 1"><span class="zl">Velas</span><button type="button" data-n="30">30</button><button type="button" data-n="60">60</button><button type="button" data-n="120">120</button><button type="button" data-n="all">Tudo</button><span class="zl">Escala</span><button type="button" data-z="scale" title="Escala de preço: só as velas, ou velas e todas as linhas">Velas</button><button type="button" data-z="full" class="zfull" title="Tela cheia (Esc para sair)">⤢ Tela cheia</button></div>
-        <div class="chart-box"><canvas id="cv0" tabindex="0" aria-label="Gráfico 1: role a roda do mouse ou pince para dar zoom, arraste para voltar ou avançar no tempo" role="img"></canvas></div>
-        <div class="hint" id="ch0"></div>
-      </div>
-      <div class="card panel" id="cp1">
-        <div class="p-head"><h2 id="ct1">Gráfico 2</h2><div class="ctools" role="group" aria-label="Zoom e rolagem"><button type="button" data-z="out" title="Afastar (menos zoom)">−</button><button type="button" data-z="in" title="Aproximar (mais zoom)">+</button><button type="button" data-z="left" title="Voltar no tempo">◀</button><button type="button" data-z="right" title="Avançar no tempo">▶</button><button type="button" data-z="now" title="Voltar para a vela atual">Agora</button></div></div>
-        <div class="chips" id="pc1"></div>
-        <div class="zbar" id="zb1" role="group" aria-label="Visualização do Gráfico 2"><span class="zl">Velas</span><button type="button" data-n="30">30</button><button type="button" data-n="60">60</button><button type="button" data-n="120">120</button><button type="button" data-n="all">Tudo</button><span class="zl">Escala</span><button type="button" data-z="scale" title="Escala de preço: só as velas, ou velas e todas as linhas">Velas</button><button type="button" data-z="full" class="zfull" title="Tela cheia (Esc para sair)">⤢ Tela cheia</button></div>
-        <div class="chart-box"><canvas id="cv1" tabindex="0" aria-label="Gráfico 2: role a roda do mouse ou pince para dar zoom, arraste para voltar ou avançar no tempo" role="img"></canvas></div>
-        <div class="hint" id="ch1"></div>
+    <section id="p-grafico" class="page gx" aria-labelledby="h-grafico" hidden>
+      <div class="ph gx-ph"><div><h1 id="h-grafico">Gráfico</h1><div class="sub">Escolha o par de forex e o tempo gráfico de cada gráfico. Os sinais dos robôs aparecem no gráfico do mesmo par e tempo.</div></div>
+        <button type="button" class="gx-add" id="gxAdd">＋ Adicionar gráfico</button></div>
+      <div class="gx-grid">
+        <div class="gx-charts" id="gxCharts"></div>
+        <aside class="gx-side" aria-label="Resumo da sessão">
+          <div class="gx-card gx-perf">
+            <div class="gx-cap">Desempenho da sessão</div>
+            <div class="gx-perf-row">
+              <div class="gx-ring" id="gxRing" role="img" aria-label="Taxa de acerto"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" class="trk"/><circle cx="40" cy="40" r="33" class="val" id="gxRingV"/></svg><b id="gxRate">—</b></div>
+              <div class="gx-kpi"><span>Win</span><b class="up" id="gxWin">0</b></div>
+              <div class="gx-kpi"><span>Loss</span><b class="dn" id="gxLoss">0</b></div>
+              <div class="gx-kpi"><span>Ops</span><b id="gxOps">0</b></div>
+            </div>
+          </div>
+          <div class="gx-card">
+            <div class="gx-cap">Robôs</div>
+            <div id="gxBots"></div>
+            <div class="gx-note">Os robôs só indicam as entradas: nenhuma ordem é enviada à corretora.</div>
+          </div>
+          <div class="gx-card">
+            <div class="gx-cap gx-cap-row"><span>Operações</span><a href="#agente">ver tudo →</a></div>
+            <ul class="gx-ops" id="gxOpsList"></ul>
+          </div>
+        </aside>
       </div>
       <div class="card panel">
         <div class="legend">
+          <span class="zl">Indicadores</span>
+          <label class="check-line"><input type="checkbox" id="indBB"> Bandas de Bollinger</label>
+          <label class="check-line"><input type="checkbox" id="indST"> Estocástico</label>
+          <label class="check-line"><input type="checkbox" id="indRSI"> RSI</label>
           <label class="check-line"><input type="checkbox" id="indMM"> MM20 / MM200</label>
           <label class="check-line"><input type="checkbox" id="indOV"> Indicador MElhor</label>
+        </div>
+        <div class="legend">
+          <span id="legBB"><i style="background:#E5C24A"></i>BB(20,2) <i style="background:#4C7BF0;margin-left:8px"></i>BB(20,3)</span>
           <span id="legMM"><i style="background:var(--warn)"></i>MM20 <i style="background:var(--muted);margin-left:8px"></i>MM200</span>
           <span id="legOV"><i style="background:#FF3B30"></i>Resistência Macro <i style="background:#00E676;margin-left:8px"></i>Suporte Macro <i style="background:#787B86;margin-left:8px"></i>Equilíbrio 50% <i style="background:#00B0FF;margin-left:8px"></i>Guia de tendência <i style="background:#FF8A80;margin-left:8px"></i>Canal</span>
           <span class="tv-credit">Gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts</a></span>
-          <span><i style="background:var(--fg)"></i>Entrada do robô</span>
         </div>
-        <div class="hint">Zoom: roda do mouse, pinça no celular ou os botões − e +. Rolagem: arraste o gráfico para os lados ou use ◀ e ▶. Dois cliques voltam para a vela atual.</div>
+        <div class="hint">Zoom: roda do mouse, pinça no celular ou os botões − e +. Rolagem: arraste o gráfico para os lados ou use ◀ e ▶. Dois cliques voltam para a vela atual. Arraste a escala de preço para esticar o gráfico.</div>
       </div>
       <div class="card panel">
         <div class="p-head"><h2>Mercado</h2></div>

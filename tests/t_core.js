@@ -1,4 +1,4 @@
-require('./core.js'); const C=globalThis.RadarCore;
+require('../server/core.js'); const C=globalThis.RadarCore;
 const cfg={source:"demo", robots:[{strategy:"overlay",tf:"5m",pairs:["EUR/USD","BTC/USD","AAPL"]},{strategy:"zigzag",market:"otc",tf:"1m",pairs:["GBP/USD","ETH/USD"]}]};
 const kinds={};
 const e=C.createEngine({cfg, demoMs:300, running:[true,true], onEvent:ev=>{kinds[ev.kind]=(kinds[ev.kind]||0)+1;}});

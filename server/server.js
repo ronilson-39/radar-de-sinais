@@ -121,7 +121,12 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/ping") return send(res, 200, { radar: true, version: 7, mt: !!(engine && engine.hasMT()), iq: !!(engine && engine.hasIQ()), vapidPublicKey: vapid.publicKey, pinRequired: !!APP_PIN, time: Date.now() });
     if (p.startsWith("/api/")) {
       if (!pinOk(req)) return send(res, 401, { error: "PIN inválido" });
-      if (p === "/api/state" && req.method === "GET") return send(res, 200, engine.snapshot({ c: [{ sym: url.searchParams.get("s1") }, { sym: url.searchParams.get("s2") }] }));
+      if (p === "/api/state" && req.method === "GET") {
+        // x=EUR/USD|1m,GBP/USD|5m : gráficos abertos na tela de Gráfico (qualquer par de forex)
+        const xs = url.searchParams.get("x");
+        const x = xs != null ? xs.split(",").filter(Boolean).slice(0, 6).map(v => { const [sym, tf] = v.split("|"); return { sym, tf }; }) : null;
+        return send(res, 200, engine.snapshot(x ? { x } : { c: [{ sym: url.searchParams.get("s1") }, { sym: url.searchParams.get("s2") }] }));
+      }
       if (req.method !== "POST") return send(res, 405, { error: "Método não permitido" });
       const body = await readBody(req);
       if (p === "/api/robot") { const i = +body.i; if (body.action === "start") engine.start(i); else engine.stop(i); saveState(); return send(res, 200, { ok: true }); }
