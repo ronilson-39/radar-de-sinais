@@ -316,7 +316,7 @@ function bindChart(i){
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
   cv.addEventListener("dblclick",()=>resetView(i));
   cv.addEventListener("keydown",e=>{ const m={"+":()=>zoom(i,1/1.25),"=":()=>zoom(i,1/1.25),"-":()=>zoom(i,1.25),"ArrowLeft":()=>pan(i,Math.max(1,Math.round(V[i].n*0.15))),"ArrowRight":()=>pan(i,-Math.max(1,Math.round(V[i].n*0.15))),"Home":()=>resetView(i)}[e.key]; if(m){ e.preventDefault(); m(); } });
-  document.querySelectorAll('#cp'+i+' [data-z]').forEach(b=>b.addEventListener("click",()=>{ const z=b.dataset.z; if(hasTV()&&tvButton(i,z)) return; const st=Math.max(1,Math.round(V[i].n*0.25));
+  document.querySelectorAll('#cp'+i+' [data-z]').forEach(b=>b.addEventListener("click",()=>{ const z=b.dataset.z; if(z==="scale"||z==="full") return; if(hasTV()&&tvButton(i,z)) return; const st=Math.max(1,Math.round(V[i].n*0.25));
     if(z==="in") zoom(i,1/1.25); else if(z==="out") zoom(i,1.25); else if(z==="left") pan(i,st); else if(z==="right") pan(i,-st); else resetView(i); }));
 }
 [0,1].forEach(bindChart);

@@ -1,0 +1,30 @@
+// Zoom e visualização dos gráficos TradingView: atalhos de velas, escala, tela cheia, legenda OHLC e zoom mantido ao trocar de ativo
+const {chromium}=require('playwright');
+const URL0=process.env.URL0||'http://localhost:3998/';
+(async()=>{
+ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1280,height:900}}); const pg=await ctx.newPage();
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message)); pg.on('console',m=>{ if(m.type()==='error') errs.push(m.text()); });
+ await pg.addInitScript(()=>localStorage.setItem('radar-pin','"1234"'));
+ await pg.goto(URL0+'#grafico'); await pg.waitForTimeout(4000);
+ const hint=i=>pg.evaluate(i=>document.getElementById('ch'+i).textContent,i);
+ console.log('ohlc', await pg.evaluate(()=>document.getElementById('oh0').textContent));
+ await pg.click('#zb0 [data-n="30"]'); await pg.waitForTimeout(300); console.log('30:', await hint(0), await pg.evaluate(()=>document.querySelector('#zb0 .on')&&document.querySelector('#zb0 .on').textContent));
+ await pg.click('#zb0 [data-n="all"]'); await pg.waitForTimeout(300); console.log('all:', await hint(0));
+ await pg.click('#zb0 [data-n="60"]'); await pg.waitForTimeout(300);
+ await pg.click('#pc0 button:nth-child(2)'); await pg.waitForTimeout(2000); console.log('after asset switch:', await hint(0), await pg.evaluate(()=>document.getElementById('ct0').textContent));
+ await pg.click('#cp0 [data-z="in"]'); await pg.waitForTimeout(300); console.log('btn in:', await hint(0));
+ await pg.click('#zb0 [data-z="scale"]'); await pg.waitForTimeout(300); console.log('scale btn:', await pg.evaluate(()=>document.querySelector('#zb0 [data-z="scale"]').textContent));
+ await pg.click('#zb0 [data-z="scale"]'); await pg.waitForTimeout(300);
+ await pg.click('#zb1 [data-z="full"]'); await pg.waitForTimeout(800);
+ console.log('full:', await pg.evaluate(()=>{ const r=document.querySelector('#cp1 .chart-box').getBoundingClientRect(); return [document.getElementById('cp1').classList.contains('maxi'), Math.round(r.width), Math.round(r.height)]; }));
+ await pg.screenshot({path:'tv-full.png'});
+ await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); console.log('esc:', await pg.evaluate(()=>document.getElementById('cp1').classList.contains('maxi')));
+ await pg.locator('#cp0').scrollIntoViewIfNeeded(); const box=await pg.locator('#tv0').boundingBox();
+ await pg.mouse.move(box.x+box.width*0.6, box.y+box.height*0.5); await pg.waitForTimeout(300); console.log('hover ohlc', await pg.evaluate(()=>document.getElementById('oh0').textContent));
+ await pg.screenshot({path:'tv-zoom.png'});
+ await pg.reload(); await pg.waitForTimeout(4000); console.log('after reload (zoom lembrado):', await hint(0));
+ await pg.setViewportSize({width:375,height:812}); await pg.waitForTimeout(800);
+ console.log('scrollW', await pg.evaluate(()=>document.documentElement.scrollWidth)); await pg.locator('#cp0').scrollIntoViewIfNeeded(); await pg.screenshot({path:'tv-mobile.png'});
+ await pg.click('#zb0 [data-z="full"]'); await pg.waitForTimeout(800); await pg.screenshot({path:'tv-mobile-full.png'});
+ console.log('errs', errs.slice(0,8)); await b.close();
+})();
