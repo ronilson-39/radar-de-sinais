@@ -6,10 +6,13 @@ a = """  const P=prep(candles), F=buildFeat(P), ST=buildStats(P,F,rc.expiry);
 assert a in eng
 eng = eng.replace(a, """  const n=candles.length;
   if(rc.strategy==="overlay"){ const P=prep(candles), O=ovCalc(candles,rc.ov), A={P,O}; A.OS=ovStats(P,O,rc.expiry); A.conf=ovEval(A,sym,n-1,true,rc); A.pend=ovEval(A,sym,n-1,false,rc); return A; }
+  if(rc.strategy==="mtf") return mtfAnalyze(sym,candles,rc);
+  if(rc.strategy==="alt") return altAnalyze(sym,candles,rc);
+  if(rc.strategy==="hammer") return hmAnalyze(sym,candles,rc);
   if(rc.strategy==="zigzag"){ const P=prep(candles), A={P, ZS:zzStats(P,rc.market,rc.expiry)}; A.conf=zzEval(A,sym,n-2,n-1,rc); A.pend=zzEval(A,sym,n-1,null,rc); return A; }
   const P=prep(candles), F=buildFeat(P), ST=buildStats(P,F,rc.expiry);
   const A={P,F,ST};""")
-core = open('src/core_head.js').read() + eng + open('src/zigzag.js').read() + open('src/overlay.js').read() + open('src/core_runtime.js').read()
+core = open('src/core_head.js').read() + eng + open('src/zigzag.js').read() + open('src/strat2.js').read() + open('src/overlay.js').read() + open('src/core_runtime.js').read()
 open('server/core.js', 'w').write(core)
 head = open('src/head.html').read(); ui = open('src/ui.js').read()
 assert ui.rstrip().endswith('boot();\n})();')

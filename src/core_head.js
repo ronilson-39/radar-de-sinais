@@ -4,7 +4,7 @@
 const TF = {"1m":60e3,"5m":300e3,"15m":900e3,"30m":1800e3,"1h":3600e3,"4h":14400e3,"1d":86400e3};
 const MT = {"1m":"M1","5m":"M5","15m":"M15","30m":"M30","1h":"H1","4h":"H4","1d":"D1"};
 const TDI = {"1m":"1min","5m":"5min","15m":"15min","30m":"30min","1h":"1h","4h":"4h","1d":"1day"};
-const STRAT_NAME = {prob:"Probabilística", pa:"Price action: topos e fundos", candle:"Padrões de vela", zigzag:"ZigZag", overlay:"Overlay (toque no S/R)"};
+const STRAT_NAME = {prob:"Probabilística", pa:"Price action: topos e fundos", candle:"Padrões de vela", zigzag:"ZigZag", overlay:"Overlay (toque no S/R)", mtf:"Price action multi-tempo (H1·M15·M5 → M1)", alt:"Sequência intercalada de velas", hammer:"Martelo + vela longa"};
 const STRAT_DESC = {
   prob:"Testa cinco leituras no histórico do próprio ativo e escolhe a de maior acerto. Só indica se até a estimativa pessimista superar o equilíbrio do payout.",
   pa:"Topos e fundos ascendentes ou descendentes, pullback no último fundo/topo, MM20, reteste de rompimento, fundo e topo duplo.",
@@ -12,6 +12,11 @@ const STRAT_DESC = {
   zigzag:"Alternância de velas. Depois de 2 ou mais velas vermelhas surge uma verde e a vela seguinte fecha vermelha: COMPRA na próxima vela. Depois de 2 ou mais verdes surge uma vermelha e a seguinte fecha verde: VENDA na próxima vela. Vale para mercado aberto e OTC.",
   overlay:"Indicador MElhor: Suporte e Resistência Macro (máxima e mínima dos últimos N períodos), linha guia de tendência e canal. Quando a vela toca a Resistência (vela verde) indica VENDA; quando toca o Suporte indica COMPRA. A entrada é na vela seguinte."
 };
+Object.assign(STRAT_DESC,{
+  mtf:"Topos e fundos onde o preço tocou 2 ou mais vezes no H1, M15 e M5 viram suporte e resistência. A direção preferida vem do H1. A entrada é no M1: a vela toca o nível, fecha rejeitando e o robô indica a entrada na próxima vela. Esta estratégia sempre opera no M1.",
+  alt:"Depois de uma tendência de alta, de baixa ou de uma lateralização, surge uma sequência intercalada de velas (vermelha, verde, vermelha, verde ou o inverso). Com 4 velas intercaladas, o robô indica a entrada na próxima vela seguindo a alternância: última verde → VENDA, última vermelha → COMPRA.",
+  hammer:"Depois de uma sequência de alta forma-se um martelo vermelho (corpo pequeno e pavio de cima longo). Quando a segunda vela fecha vermelha e mais longa que o martelo, o robô indica VENDA na próxima vela. O espelho vale para COMPRA: após queda, martelo verde com pavio de baixo longo e segunda vela verde mais longa."
+});
 const ASSETS = {
   forex:{name:"Forex", list:["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CAD","USD/CHF","NZD/USD","EUR/JPY","GBP/JPY","EUR/GBP","AUD/JPY","AUD/CAD","EUR/AUD","GBP/CHF"]},
   crypto:{name:"Cripto", list:["BTC/USD","ETH/USD","SOL/USD","XRP/USD","BNB/USD","ADA/USD","DOGE/USD","LTC/USD"]},
@@ -49,7 +54,7 @@ function normalizeCfg(s){
   }
   c.robots.forEach((r,i)=>{
     r.id=DEFAULT_ROBOTS[i].id; r.name=DEFAULT_ROBOTS[i].name; if(!TF[r.tf]) r.tf="5m"; if(!STRAT_NAME[r.strategy]) r.strategy="prob";
-    r.expiry=1; // a expiração é sempre o fechamento da vela do tempo gráfico (igual à vela do MetaTrader) r.gale=clamp(r.gale,0,2,0)|0; r.market=r.market==="otc"?"otc":"open";
+    r.expiry=1; if(r.strategy==="mtf") r.tf="1m"; // a expiração é sempre o fechamento da vela do tempo gráfico (igual à vela do MetaTrader) r.gale=clamp(r.gale,0,2,0)|0; r.market=r.market==="otc"?"otc":"open";
     r.pairs=Array.isArray(r.pairs)? Array.from(new Set(r.pairs.filter(x=>typeof x==="string"&&x))) : ROBOT_DEF.pairs.slice();
     r.known=Array.isArray(r.known)? Array.from(new Set(r.known.filter(x=>typeof x==="string"&&x))) : [];
     r.payouts=Object.assign({}, r.payouts||{}); r.minPayout=clamp(r.minPayout,1,100,80); r.riskPct=clamp(r.riskPct,0.1,10,1);

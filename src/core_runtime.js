@@ -7,11 +7,11 @@ const activePairs = R => R.rc.pairs.filter(s=>payOf(s,R.rc)>=R.rc.minPayout);
 // Gráficos extras abertos na tela de Gráfico (qualquer par de forex, com tempo gráfico próprio): "par|tf" -> último pedido
 const EXTRA = new Map(), EXTRA_TTL = 180e3, EXTRA_MAX = 12, LOADING = new Set();
 const extraOf = tf => [...EXTRA.keys()].map(k=>k.split("|")).filter(x=>x[1]===tf).map(x=>x[0]);
-const robotPairs = tf => cfg.robots.filter(r=>r.tf===tf).flatMap(r=>r.pairs);
+const robotPairs = tf => cfg.robots.filter(r=>r.tf===tf || (r.strategy==="mtf" && MTF_TFS.includes(tf))).flatMap(r=>r.pairs);
 const tfPairs = tf => Array.from(new Set(robotPairs(tf).concat(extraOf(tf))));
 const allPairs = () => Array.from(new Set(cfg.robots.flatMap(r=>r.pairs)));
 const RESULT_MS = 8000; // tempo em que o WIN/LOSS fica na tela antes de o robô voltar a analisar
-const neededTfs = () => Array.from(new Set(cfg.robots.map(r=>r.tf).concat([...EXTRA.keys()].map(k=>k.split("|")[1]))));
+const neededTfs = () => Array.from(new Set(cfg.robots.flatMap(r=>r.strategy==="mtf"? [r.tf].concat(MTF_TFS) : [r.tf]).concat([...EXTRA.keys()].map(k=>k.split("|")[1]))));
 const feedPairs = () => Array.from(new Set(allPairs().concat([...EXTRA.keys()].map(k=>k.split("|")[0]))));
 const fastDemo = () => mode==="demo" && (DEMO_FORCED || cfg.demoSpeed==="fast");
 const speed = tf => fastDemo()? TF[tf]/DEMO_MS : 1;

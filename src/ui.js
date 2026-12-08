@@ -401,7 +401,10 @@ function buildRobotTab(i){
   s1.append(field("Estratégia", selectOf(Object.keys(STRAT_NAME).map(k=>[k,STRAT_NAME[k]]),R.strategy,v=>{ R.strategy=v; sync(); }), p+"-st"), hint, fz, fo); sync();
   const f2=el("div","field"); f2.append(el("span","flabel","Tempo gráfico"));
   const seg=el("div","seg"); Object.keys(TF).forEach(k=>{ const lb=el("label"), r=el("input"); r.type="radio"; r.name=p+"-tf"; r.value=k; r.checked=k===R.tf; r.addEventListener("change",()=>{ R.tf=k; creditHint(); }); lb.append(r,el("span",null,C.MT[k])); seg.append(lb); });
-  f2.append(seg);
+  const mtfNote=el("div","hint","Esta estratégia analisa o H1, M15 e M5 e faz a entrada sempre no M1.");
+  f2.append(seg, mtfNote);
+  const tfSync=()=>{ const m=R.strategy==="mtf"; if(m){ R.tf="1m"; seg.querySelectorAll("input").forEach(x=>{ x.checked=x.value==="1m"; }); } seg.querySelectorAll("input").forEach(x=>{ x.disabled=m&&x.value!=="1m"; }); mtfNote.hidden=!m; creditHint(); };
+  tfSync(); const sel0=s1.querySelector("select"); if(sel0) sel0.addEventListener("change",tfSync);
   const g=el("div","grid2");
   const ex=el("div","field"); ex.append(el("span","flabel","Expiração"), el("div","hint","Igual ao tempo gráfico: a operação expira no fechamento da vela, no mesmo horário da vela do MetaTrader (ex.: M5 fecha em :00, :05, :10…)."));
   g.append(ex,
@@ -454,7 +457,7 @@ function buildRobotTab(i){
   box.append(s1,s2);
 }
 function creditPlan(){
-  const tfs={}; D.robots.forEach(r=>{ (tfs[r.tf]=tfs[r.tf]||new Set()); r.pairs.filter(s=>classOf(s)!=="crypto").forEach(s=>tfs[r.tf].add(s)); });
+  const tfs={}; D.robots.forEach(r=>{ (r.strategy==="mtf"? ["1m","5m","15m","1h"] : [r.tf]).forEach(tf=>{ (tfs[tf]=tfs[tf]||new Set()); r.pairs.filter(s=>classOf(s)!=="crypto").forEach(s=>tfs[tf].add(s)); }); });
   let day=0, perMin=0; Object.keys(tfs).forEach(tf=>{ const n=tfs[tf].size; day+=n*86400e3/TF[tf]; perMin+=n; });
   return {day, perMin};
 }
